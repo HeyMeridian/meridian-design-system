@@ -1,0 +1,553 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Injury report · Meridian</title>
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="../components.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.1/src/regular/style.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Urbanist:wght@400;500;600;700;800&display=swap">
+<script src="../format.js"></script>
+<script src="../dropdown.js"></script>
+<script src="../datepicker.js"></script>
+<script src="../overlay.js"></script>
+<script src="../table.js"></script>
+<script src="../toast.js"></script>
+<style>
+/* Return-to-play timeline — one player's rehab phases on a horizontal track --
+   NEW component (AGENTS.md §6). Belongs in components.css once registered.
+   States: .done (phase finished) · .active (current phase, fill = progress) ·
+   default (upcoming). Loading = .sk skeleton, nothing to show = .empty.sm.   */
+.rtp{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:var(--tight-gap);margin:0;padding:0;list-style:none}
+.rtp-phase{display:flex;flex-direction:column;gap:var(--label-gap);min-width:0}
+.rtp-bar{position:relative;height:var(--space-2);border-radius:var(--radius-pill);background:var(--track);overflow:hidden}
+.rtp-fill{position:absolute;inset:0 auto 0 0;width:0;border-radius:inherit;background:var(--accent)}
+.rtp-phase.done .rtp-fill{width:100%}
+.rtp-step{font-size:var(--text-eyebrow);font-weight:var(--weight-semibold);letter-spacing:var(--tracking-eyebrow);text-transform:uppercase;color:var(--text-soft)}
+.rtp-name{font-size:var(--text-sm);font-weight:var(--weight-semibold);color:var(--text-soft)}
+.rtp-date{font-size:var(--text-xs);color:var(--text-soft);font-variant-numeric:tabular-nums}
+.rtp-phase.done .rtp-name{color:var(--text-muted)}
+.rtp-phase.active .rtp-name{color:var(--text-strong)}
+.rtp-phase.active .rtp-step{color:var(--accent-text)}
+.rtp-step,.rtp-name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* Page workaround, not a component: .dlg-body (overflow:auto) and dialog.dialog (overflow:hidden)
+   clip the date-picker / dropdown popover inside a form dialog. */
+dialog.dialog:has(.datepicker),dialog.dialog:has(.datepicker) .dlg-body{overflow:visible}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="side-logo"><img class="logo" src="../assets/meridian-logo-white.svg" alt="Meridian"></div>
+    <nav class="side-nav">
+      <a class="nav-item" href="#"><i class="ph ph-house"></i>Home</a>
+      <a class="nav-item" href="#"><i class="ph ph-barbell"></i>Gym sessions</a>
+      <a class="nav-item" href="#"><i class="ph ph-soccer-ball"></i>Pitch sessions</a>
+      <a class="nav-item" href="#"><i class="ph ph-users"></i>Players</a>
+      <a class="nav-item active" href="#" aria-current="page"><i class="ph ph-first-aid-kit"></i>Injuries</a>
+    </nav>
+    <div class="side-foot">
+      <button class="btn" type="button"><i class="ph ph-plus"></i>Plan a session</button>
+      <div class="side-user"><span class="avatar">A</span>Aman</div>
+    </div>
+  </aside>
+
+  <main class="page">
+    <header class="app-header">
+      <span class="ctx" id="ctx"></span>
+      <div class="field"><i class="ph ph-magnifying-glass"></i><input class="input filled" placeholder="Search players" aria-label="Search players"></div>
+    </header>
+
+    <div class="page-head">
+      <a class="back" href="#"><i class="ph ph-caret-left"></i>Players</a>
+      <div class="ph-row">
+        <h1 class="ph-title">Injury report</h1>
+        <div class="ph-actions">
+          <button class="btn" type="button" id="exportBtn"><i class="ph ph-download-simple"></i>Export</button>
+          <button class="btn primary" type="button" id="addBtn"><i class="ph ph-plus"></i>Add injury</button>
+        </div>
+      </div>
+      <span class="ph-sub" id="pageSub"></span>
+    </div>
+
+    <!-- Filter bar -->
+    <div class="filter-bar">
+      <div class="field"><i class="ph ph-magnifying-glass"></i><input class="input" id="q" placeholder="Search injured players" aria-label="Search injured players"></div>
+      <div class="fchips" role="group" aria-label="Status">
+        <button class="fchip active" type="button" data-status="all" aria-pressed="true">All</button>
+        <button class="fchip" type="button" data-status="out" aria-pressed="false">Out</button>
+        <button class="fchip" type="button" data-status="modified" aria-pressed="false">Modified</button>
+        <button class="fchip" type="button" data-status="returning" aria-pressed="false">Returning</button>
+      </div>
+      <span class="fb-sep"></span>
+      <div class="dropdown" data-dropdown data-value="all" id="posFilter">
+        <button class="dd-btn" type="button" aria-label="Position"><span class="dd-value"></span><i class="ph ph-caret-down dd-caret"></i></button>
+        <div class="dd-menu">
+          <button class="dd-opt" data-value="all">All positions</button>
+          <button class="dd-opt" data-value="Goalkeeper">Goalkeeper</button>
+          <button class="dd-opt" data-value="Defender">Defender</button>
+          <button class="dd-opt" data-value="Midfielder">Midfielder</button>
+          <button class="dd-opt" data-value="Forward">Forward</button>
+        </div>
+      </div>
+      <div class="fb-end"><span id="resultCount"></span><button class="fb-clear" type="button" id="clearFilters" hidden>Clear filters</button></div>
+    </div>
+
+    <!-- Table -->
+    <div class="grid">
+      <div class="span-12">
+        <div class="table-wrap" id="tableWrap">
+          <table class="dtable" data-sortable id="injTable">
+            <thead><tr>
+              <th class="sortable">Player</th>
+              <th class="sortable">Injury</th>
+              <th class="sortable">Date of injury</th>
+              <th class="sortable">Expected return</th>
+              <th class="sortable num">Days out</th>
+              <th class="sortable">Status</th>
+              <th class="col-act"><span class="soft" hidden>Actions</span></th>
+            </tr></thead>
+            <tbody id="injBody"></tbody>
+          </table>
+          <div id="tableState"></div>
+          <div class="table-foot"><span class="soft" id="footCount"></span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Chart + new component -->
+    <div class="grid">
+      <section class="card span-6" aria-labelledby="chartTitle">
+        <div class="chart-head">
+          <h3 class="card-title" id="chartTitle">Days lost per week<span class="chart-unit">days · last 6 weeks</span></h3>
+          <span class="pill" id="chartTotal"></span>
+        </div>
+        <div id="chartBody"></div>
+      </section>
+
+      <section class="card span-6" aria-labelledby="rtpTitle">
+        <div class="card-head">
+          <h3 class="card-title" id="rtpTitle">Return to play</h3>
+          <span id="rtpBadge"></span>
+        </div>
+        <div class="stack" id="rtpBody"></div>
+      </section>
+    </div>
+  </main>
+</div>
+
+<!-- Drawer: one player's injury details -->
+<dialog class="drawer" id="playerDrawer" aria-labelledby="drwTitle">
+  <div class="drw-head">
+    <h2 class="drw-title" id="drwTitle">Player<span class="drw-sub" id="drwSub"></span></h2>
+    <button class="icon-btn plain" data-close aria-label="Close" data-tip="Close"><i class="ph ph-x"></i></button>
+  </div>
+  <div class="drw-body" id="drwBody"></div>
+  <div class="drw-foot">
+    <button class="btn ghost danger" type="button" id="drwDelete"><i class="ph ph-trash"></i>Delete injury</button>
+    <button class="btn primary" type="button" data-close>Open player</button>
+  </div>
+</dialog>
+
+<!-- Dialog: add injury -->
+<dialog class="dialog" id="addDialog" aria-labelledby="addTitle">
+  <div class="dlg-head">
+    <h2 class="dlg-title" id="addTitle">Add injury</h2>
+    <button class="icon-btn plain dlg-close" data-close aria-label="Close" data-tip="Close"><i class="ph ph-x"></i></button>
+  </div>
+  <form class="form" id="addForm" novalidate>
+    <div class="dlg-body">
+      <div class="form">
+        <div class="form-field">
+          <span class="f-label" id="lblPlayer">Player</span>
+          <div class="dropdown" data-dropdown data-name="player" data-value="5" id="fPlayer">
+            <button class="dd-btn wide" type="button" aria-labelledby="lblPlayer"><span class="dd-value"></span><i class="ph ph-caret-down dd-caret"></i></button>
+            <div class="dd-menu" id="fPlayerMenu"></div>
+          </div>
+        </div>
+        <div class="form-field" id="injuryField">
+          <label class="f-label" for="fInjury">Injury<span class="f-req">*</span></label>
+          <input class="input" id="fInjury" name="injury" autocomplete="off" aria-describedby="fInjuryHelp fInjuryErr">
+          <span class="f-help" id="fInjuryHelp">Type and side, for example Left hamstring strain.</span>
+          <span class="f-error" id="fInjuryErr"><i class="ph ph-warning-circle"></i>Enter the injury, for example Left hamstring strain</span>
+        </div>
+        <div class="form-field">
+          <span class="f-label" id="lblDate">Date of injury</span>
+          <div class="datepicker" data-datepicker data-name="injuryDate" id="fDate" data-format="long">
+            <button class="dp-trigger dp-field" type="button" aria-labelledby="lblDate"><i class="ph ph-calendar-blank"></i><span class="dp-label"></span><i class="ph ph-caret-down dp-caret"></i></button>
+          </div>
+          <span class="f-help">Future dates can't be picked.</span>
+        </div>
+        <div class="form-field">
+          <span class="f-label">Status</span>
+          <div class="choice-group row">
+            <label class="radio"><input type="radio" name="status" value="out" checked><span class="box"></span>Out</label>
+            <label class="radio"><input type="radio" name="status" value="modified"><span class="box"></span>Modified</label>
+            <label class="radio"><input type="radio" name="status" value="returning"><span class="box"></span>Returning</label>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="dlg-foot">
+      <button class="btn ghost" type="button" data-close>Cancel</button>
+      <button class="btn primary" type="submit" id="addSubmit"><span>Add injury</span></button>
+    </div>
+  </form>
+</dialog>
+
+<script>
+(function () {
+  var F = window.MeridianFormat;
+  var TODAY = '2026-11-30';
+  var params = new URLSearchParams(location.search);
+  var DEMO = params.get('state');               // ?state=loading | empty | error — to review each state
+
+  var STATUS = {
+    out:       { label: 'Out',       badge: 'review'  },
+    modified:  { label: 'Modified',  badge: 'partial' },
+    returning: { label: 'Returning', badge: 'plan'    }
+  };
+  var PHASES = ['Rehab', 'Gym', 'Modified training', 'Full training'];
+
+  // injuries; plan = start date of each of the 4 phases + planned full-training date (end of plan)
+  var injuries = [
+    { id: 1, num: 7,  pos: 'Forward',    injury: 'Left hamstring strain',  date: '2026-11-03', ret: '2026-12-08', status: 'modified',
+      plan: ['2026-11-03', '2026-11-14', '2026-11-26', '2026-12-08'] },
+    { id: 2, num: 4,  pos: 'Defender',   injury: 'Right ankle sprain',     date: '2026-11-18', ret: '2026-12-14', status: 'out',
+      plan: ['2026-11-18', '2026-12-02', '2026-12-08', '2026-12-14'] },
+    { id: 3, num: 11, pos: 'Midfielder', injury: 'Groin tightness',        date: '2026-11-24', ret: '2026-12-02', status: 'returning',
+      plan: ['2026-11-24', '2026-11-26', '2026-11-28', '2026-12-02'] },
+    { id: 4, num: 19, pos: 'Forward',    injury: 'ACL rupture',            date: '2026-09-12', ret: '2027-04-20', status: 'out',
+      plan: ['2026-09-12', '2027-01-11', '2027-03-15', '2027-04-20'] },
+    { id: 5, num: 15, pos: 'Goalkeeper', injury: 'Finger dislocation',     date: '2026-11-10', ret: null,         status: 'out',
+      plan: null },
+    { id: 6, num: 23, pos: 'Midfielder', injury: 'Right calf strain',      date: '2026-11-14', ret: '2026-12-01', status: 'returning',
+      plan: ['2026-11-14', '2026-11-20', '2026-11-25', '2026-12-01'] }
+  ];
+  var FEATURED = 1;  // the player shown in the Return to play card
+
+  // days lost per week (Monday start), last 6 completed weeks; null = not recorded
+  var weeks = [
+    { start: '2026-10-19', days: 12 }, { start: '2026-10-26', days: 17 }, { start: '2026-11-02', days: null },
+    { start: '2026-11-09', days: 26 }, { start: '2026-11-16', days: 31 }, { start: '2026-11-23', days: 38 }
+  ];
+
+  var filters = { q: '', status: 'all', pos: 'all' };
+  var nextId = 7;
+
+  // ---------- helpers ----------
+  function d(iso) { var p = iso.split('-'); return new Date(+p[0], +p[1] - 1, +p[2]); }
+  function addDays(iso, n) { var x = d(iso); x.setDate(x.getDate() + n); return x; }
+  function daysBetween(a, b) { return Math.round((d(b) - d(a)) / 864e5); }
+  function sortKey(iso) { return iso ? iso.replace(/-/g, '') : ''; }   // table.js reads "2026-11-03" as 2026 — sort by 20261103
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function badge(status) { var s = STATUS[status]; return '<span class="badge ' + s.badge + '">' + s.label + '</span>'; }
+  function emptyHtml(o) {
+    return '<div class="empty' + (o.sm ? ' sm' : '') + '"><span class="empty-ic"><i class="ph ' + o.icon + '"></i></span>' +
+      '<span class="empty-title">' + o.title + '</span>' + (o.text ? '<span class="empty-text">' + o.text + '</span>' : '') +
+      (o.act ? '<div class="empty-act">' + o.act + '</div>' : '') + '</div>';
+  }
+  function errorHtml(what) {
+    return '<div class="alert error"><i class="ph ph-warning-circle"></i><div class="al-body"><span class="al-title">Couldn\'t load ' + what + '</span>' +
+      'Check your connection, then try again.</div><div class="al-act"><button class="btn sm" type="button" data-retry>Retry</button></div></div>';
+  }
+
+  // ---------- header ----------
+  document.getElementById('ctx').textContent = F.join('First Team', F.date(TODAY));
+
+  // ---------- table ----------
+  var body = document.getElementById('injBody');
+  var tableState = document.getElementById('tableState');
+
+  function rowHtml(r, i, all) {
+    var daysOut = daysBetween(r.date, TODAY);
+    return '<tr class="clickable" tabindex="0" data-id="' + r.id + '" aria-label="Open ' + F.player(r.num) + ' details">' +
+      '<td><div class="cell-player"><span class="pc-ava">' + F.shirt(r.num).slice(1) + '</span><div><span class="pc-name">' + F.player(r.num) +
+        '</span><span class="pc-sub">' + F.join(r.pos, F.shirt(r.num)) + '</span></div></div></td>' +
+      '<td>' + esc(r.injury) + '</td>' +
+      '<td data-sort="' + sortKey(r.date) + '">' + F.date(r.date) + '</td>' +
+      '<td data-sort="' + (r.ret ? sortKey(r.ret) : '99999999') + '">' + F.date(r.ret) + '</td>' +
+      '<td class="num" data-sort="' + daysOut + '">' + F.unit(daysOut, daysOut === 1 ? 'day' : 'days') + '</td>' +
+      '<td data-sort="' + STATUS[r.status].label + '">' + badge(r.status) + '</td>' +
+      '<td class="col-act"><div class="dropdown" data-dropdown="menu" data-align="right">' +
+        '<button class="icon-btn plain" type="button" aria-label="More actions for ' + F.player(r.num) + '" data-tip="More actions"><i class="ph ph-dots-three"></i></button>' +
+        '<div class="dd-menu' + (all.length > 3 && i >= all.length - 2 ? ' up' : '') + '"><button class="dd-opt" data-action="view"><i class="ph ph-eye"></i>View details</button><div class="dd-sep"></div>' +
+        '<button class="dd-opt danger" data-action="delete"><i class="ph ph-trash"></i>Delete injury</button></div></div></td>' +
+      '</tr>';
+  }
+
+  function skeletonRows(n) {
+    var s = '';
+    for (var i = 0; i < n; i++) {
+      s += '<tr><td><div class="cell-player"><span class="sk sk-circle"></span><div class="sk sk-line mid" style="width:96px"></div></div></td>' +
+        '<td><div class="sk sk-line"></div></td><td><div class="sk sk-line mid"></div></td><td><div class="sk sk-line mid"></div></td>' +
+        '<td><div class="sk sk-line short"></div></td><td><div class="sk sk-line mid"></div></td><td class="col-act"></td></tr>';
+    }
+    return s;
+  }
+
+  function matches(r) {
+    if (filters.status !== 'all' && r.status !== filters.status) return false;
+    if (filters.pos !== 'all' && r.pos !== filters.pos) return false;
+    if (filters.q) {
+      var hay = (F.player(r.num) + ' ' + F.shirt(r.num) + ' ' + r.injury + ' ' + r.pos).toLowerCase();
+      if (hay.indexOf(filters.q.toLowerCase()) === -1) return false;
+    }
+    return true;
+  }
+  function isFiltered() { return filters.q || filters.status !== 'all' || filters.pos !== 'all'; }
+
+  function renderTable() {
+    var rows = injuries.filter(matches);
+    body.innerHTML = rows.map(rowHtml).join('');
+    body.querySelectorAll('[data-dropdown]').forEach(function (el) { MeridianDropdown.init(el); });
+    var n = rows.length;
+    var noun = function (k) { return F.num(k) + (k === 1 ? ' injury' : ' injuries'); };
+    document.getElementById('resultCount').textContent = noun(n);
+    document.getElementById('footCount').textContent = isFiltered() ? noun(n) + ' of ' + F.num(injuries.length) : noun(n);
+    document.getElementById('clearFilters').hidden = !isFiltered();
+    document.getElementById('pageSub').textContent = F.join(
+      F.num(injuries.filter(function (r) { return r.status === 'out'; }).length) + ' out',
+      F.num(injuries.filter(function (r) { return r.status === 'modified'; }).length) + ' modified',
+      F.num(injuries.filter(function (r) { return r.status === 'returning'; }).length) + ' returning',
+      'updated ' + F.date(TODAY));
+
+    if (!injuries.length) {
+      tableState.innerHTML = emptyHtml({ icon: 'ph-first-aid-kit', title: 'No injured players',
+        text: 'The whole squad is available. Injuries you add will show up here with their return dates.',
+        act: '<button class="btn" type="button" data-open-add><i class="ph ph-plus"></i>Add injury</button>' });
+    } else if (!n) {
+      tableState.innerHTML = emptyHtml({ icon: 'ph-magnifying-glass', title: 'No injuries match these filters',
+        text: 'Try another status or position, or clear the search.',
+        act: '<button class="btn" type="button" data-clear>Clear filters</button>' });
+    } else tableState.innerHTML = '';
+    document.getElementById('injTable').tHead.hidden = !n;
+  }
+
+  // row click → drawer (ignore the actions cell)
+  body.addEventListener('click', function (e) {
+    if (e.target.closest('.col-act')) return;
+    var tr = e.target.closest('tr[data-id]'); if (tr) openDrawer(+tr.dataset.id);
+  });
+  body.addEventListener('keydown', function (e) {
+    if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('tr[data-id]')) { e.preventDefault(); openDrawer(+e.target.dataset.id); }
+  });
+  body.addEventListener('select', function (e) {
+    var tr = e.target.closest('tr[data-id]'); if (!tr) return;
+    if (e.detail.action === 'view') openDrawer(+tr.dataset.id);
+    if (e.detail.action === 'delete') confirmDelete(+tr.dataset.id);
+  });
+
+  // ---------- filters ----------
+  document.getElementById('q').addEventListener('input', function (e) { filters.q = e.target.value.trim(); renderTable(); });
+  document.querySelectorAll('.fchip[data-status]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      filters.status = b.dataset.status;
+      document.querySelectorAll('.fchip[data-status]').forEach(function (o) { var on = o === b; o.classList.toggle('active', on); o.setAttribute('aria-pressed', on); });
+      renderTable();
+    });
+  });
+  document.getElementById('posFilter').addEventListener('change', function (e) { filters.pos = e.detail.value; renderTable(); });
+  function clearFilters() {
+    filters = { q: '', status: 'all', pos: 'all' };
+    document.getElementById('q').value = '';
+    document.getElementById('posFilter').dropdown.value = 'all';
+    document.querySelector('.fchip[data-status="all"]').click();
+  }
+  document.getElementById('clearFilters').addEventListener('click', clearFilters);
+
+  // ---------- chart ----------
+  function renderChart() {
+    var max = Math.max.apply(null, weeks.map(function (w) { return w.days || 0; }));
+    var PLOT = 110;   // px of the tallest bar (the snippet sets bar heights inline in px)
+    var total = weeks.reduce(function (s, w) { return s + (w.days || 0); }, 0);
+    var pill = document.getElementById('chartTotal'); pill.textContent = F.unit(total, 'days') + ' in total'; pill.style.display = '';
+    if (!weeks.some(function (w) { return w.days != null; })) {
+      document.getElementById('chartBody').innerHTML = emptyHtml({ sm: true, icon: 'ph-chart-bar', title: 'No days lost yet',
+        text: 'Days missed through injury will show here week by week.' });
+      pill.style.display = 'none';
+      return;
+    }
+    var html = '<div class="barchart" role="list">' + weeks.map(function (w, i) {
+      var range = F.dateRange(w.start, addDays(w.start, 6));
+      var last = i === weeks.length - 1;
+      if (w.days == null) {
+        return '<div class="bar nodata" role="listitem" tabindex="0" data-tip="' + range + ' · not recorded"><span class="bar-val">' + F.MISSING +
+          '</span><span class="bar-col"></span><span class="bar-lbl"><b>' + range + '</b>&nbsp;</span></div>';
+      }
+      var h = Math.max(4, Math.round(w.days / max * PLOT));
+      return '<div class="bar' + (last ? ' active' : '') + '" role="listitem" tabindex="0" data-tip="' + range + ' · ' + F.unit(w.days, 'days') +
+        ' lost"><span class="bar-val">' + F.num(w.days) + '</span><span class="bar-col" style="height:' + h + 'px"></span>' +
+        '<span class="bar-lbl"><b>' + range + '</b>' + (last ? 'Last week' : '&nbsp;') + '</span></div>';
+    }).join('') + '</div><p class="chart-note">' + range0() + ' · weeks start on Monday · one week was not recorded</p>';
+    document.getElementById('chartBody').innerHTML = html;
+  }
+  function range0() { return F.dateRange(weeks[0].start, addDays(weeks[weeks.length - 1].start, 6)); }
+
+  // ---------- return-to-play timeline (new component) ----------
+  function rtpHtml(r) {
+    var p = r.plan;
+    return '<ol class="rtp" aria-label="Return-to-play phases for ' + F.player(r.num) + '">' + PHASES.map(function (name, i) {
+      var start = p[i], isLast = i === PHASES.length - 1;
+      var end = isLast ? null : addDays(p[i + 1], -1);
+      var endIso = end ? end.getFullYear() + '-' + String(end.getMonth() + 1).padStart(2, '0') + '-' + String(end.getDate()).padStart(2, '0') : null;
+      var state, pct = 0, step = 'Phase ' + (i + 1), date;
+      if (isLast) {
+        state = daysBetween(start, TODAY) >= 0 ? 'active' : '';
+        date = (state ? 'Since ' : 'From ') + F.date(start);
+        if (state) { pct = 100; step = 'Now'; }
+      } else if (daysBetween(endIso, TODAY) > 0) {
+        state = 'done'; date = F.dateRange(start, end);
+      } else if (daysBetween(start, TODAY) >= 0) {
+        var len = daysBetween(start, endIso) + 1, day = daysBetween(start, TODAY) + 1;
+        state = 'active'; pct = Math.round(day / len * 100); step = 'Now';
+        date = F.join(F.dateRange(start, end), 'day ' + F.num(day) + ' of ' + F.num(len));
+      } else { state = ''; date = F.dateRange(start, end); }
+      return '<li class="rtp-phase' + (state ? ' ' + state : '') + '"' + (state === 'active' ? ' aria-current="step"' : '') + '>' +
+        '<span class="rtp-bar"><span class="rtp-fill"' + (state === 'active' ? ' style="width:' + pct + '%"' : '') + '></span></span>' +
+        '<span class="rtp-step">' + step + '</span><span class="rtp-name" data-tip="' + name + '">' + name + '</span>' +
+        '<span class="rtp-date">' + date + '</span></li>';
+    }).join('') + '</ol>';
+  }
+  function rtpSkeleton() {
+    return '<div class="sk sk-line mid"></div><div class="sk" style="height:var(--space-2)"></div><div class="sk sk-line short"></div>';
+  }
+  function renderRtpCard() {
+    var r = injuries.filter(function (x) { return x.id === FEATURED; })[0];
+    var bodyEl = document.getElementById('rtpBody'), badgeEl = document.getElementById('rtpBadge');
+    if (!r || !r.plan) {
+      badgeEl.innerHTML = '';
+      bodyEl.innerHTML = emptyHtml({ sm: true, icon: 'ph-path', title: 'No return-to-play plan',
+        text: 'Add an injury with a plan and its phases will show here.' });
+      return;
+    }
+    badgeEl.innerHTML = badge(r.status);
+    bodyEl.innerHTML = '<span class="soft">' + F.join(F.player(r.num), r.pos, esc(r.injury), 'expected back ' + F.date(r.ret)) + '</span>' + rtpHtml(r);
+  }
+
+  // ---------- drawer ----------
+  var current = null;
+  function openDrawer(id) {
+    var r = injuries.filter(function (x) { return x.id === id; })[0]; if (!r) return;
+    current = id;
+    document.getElementById('drwTitle').firstChild.textContent = F.player(r.num);
+    document.getElementById('drwSub').textContent = F.join(r.pos, F.shirt(r.num));
+    var daysOut = daysBetween(r.date, TODAY);
+    document.getElementById('drwBody').innerHTML =
+      '<div class="stack"><span class="eyebrow">Injury</span>' +
+        '<div class="toolbar"><div><div class="row-title">' + esc(r.injury) + '</div><div class="row-sub">Since ' + F.date(r.date, 'long') + '</div></div>' + badge(r.status) + '</div></div>' +
+      '<div class="grid">' +
+        '<div class="span-4"><div class="metric"><div class="metric-value">' + F.num(daysOut) + '</div><div class="metric-label">Days out</div></div></div>' +
+        '<div class="span-8"><div class="metric"><div class="metric-value">' + F.date(r.ret) + '</div><div class="metric-label">Expected return</div></div></div>' +
+      '</div>' +
+      '<div class="stack"><span class="eyebrow">Return to play</span>' + (r.plan ? rtpHtml(r) :
+        emptyHtml({ sm: true, icon: 'ph-path', title: 'No return-to-play plan yet', text: 'Waiting on the scan result. Add the phases once the medical team has a timeline.' })) + '</div>';
+    MeridianDialog.open('playerDrawer');
+  }
+  document.getElementById('drwDelete').addEventListener('click', function () { if (current) confirmDelete(current); });
+
+  // ---------- delete ----------
+  function confirmDelete(id) {
+    var idx = -1; injuries.forEach(function (x, i) { if (x.id === id) idx = i; });
+    var r = injuries[idx]; if (!r) return;
+    MeridianDialog.confirm({
+      title: 'Delete this injury?',
+      message: F.player(r.num) + "'s " + r.injury.toLowerCase() + ' and its return-to-play plan will be removed from the report. This can\'t be undone.',
+      confirmLabel: 'Delete injury', danger: true, icon: 'ph-trash'
+    }).then(function (ok) {
+      if (!ok) return;
+      injuries.splice(idx, 1);
+      MeridianDialog.close('playerDrawer');
+      renderAll();
+      MeridianToast.show('Injury deleted', { type: 'success', action: { label: 'Undo', onClick: function () { injuries.splice(idx, 0, r); renderAll(); } } });
+    });
+  }
+
+  // ---------- add injury ----------
+  var addForm = document.getElementById('addForm');
+  var injuryField = document.getElementById('injuryField'), injuryInput = document.getElementById('fInjury');
+  var players = { 2: 'Defender', 3: 'Defender', 5: 'Defender', 6: 'Midfielder', 8: 'Midfielder', 9: 'Forward', 10: 'Midfielder', 14: 'Forward' };
+  document.getElementById('fPlayerMenu').innerHTML = Object.keys(players).map(function (n) { return '<button class="dd-opt" data-value="' + n + '">' + F.player(n) + '<span class="dd-sub">' + players[n] + '</span></button>'; }).join('');
+  MeridianDropdown.init(document.getElementById('fPlayer'));
+  var dateEl = document.getElementById('fDate');
+  dateEl.setAttribute('data-value', TODAY); dateEl.setAttribute('data-max', TODAY);
+  MeridianDatepicker.init(dateEl);
+
+  function validateInjury() {
+    var ok = injuryInput.value.trim().length >= 3;
+    injuryField.classList.toggle('invalid', !ok);
+    injuryInput.setAttribute('aria-invalid', ok ? 'false' : 'true');
+    return ok;
+  }
+  injuryInput.addEventListener('blur', function () { if (injuryInput.value) validateInjury(); });
+  injuryInput.addEventListener('input', function () { if (injuryField.classList.contains('invalid')) validateInjury(); });
+
+  function openAdd() {
+    addForm.reset(); injuryField.classList.remove('invalid'); injuryInput.removeAttribute('aria-invalid');
+    MeridianDialog.open('addDialog'); injuryInput.focus();
+  }
+  document.getElementById('addBtn').addEventListener('click', openAdd);
+
+  addForm.addEventListener('submit', function (e) {
+    e.preventDefault();
+    if (!validateInjury()) { injuryInput.focus(); return; }
+    var btn = document.getElementById('addSubmit');
+    btn.classList.add('loading'); btn.disabled = true;
+    setTimeout(function () {
+      var fd = new FormData(addForm);
+      injuries.unshift({ id: nextId++, num: +fd.get('player'), pos: players[fd.get('player')], injury: injuryInput.value.trim(), date: fd.get('injuryDate') || TODAY,
+        ret: null, status: fd.get('status'), plan: null });
+      btn.classList.remove('loading'); btn.disabled = false;
+      MeridianDialog.close('addDialog');
+      renderAll();
+      MeridianToast.show('Injury added for ' + F.player(injuries[0].num), { type: 'success' });
+    }, 700);
+  });
+
+  // ---------- export ----------
+  document.getElementById('exportBtn').addEventListener('click', function () {
+    MeridianToast.show('Injury report exported', { type: 'success' });
+  });
+
+  // ---------- page-level delegated actions ----------
+  document.addEventListener('click', function (e) {
+    if (e.target.closest('[data-clear]')) clearFilters();
+    if (e.target.closest('[data-open-add]')) openAdd();
+    if (e.target.closest('[data-retry]')) { DEMO = null; load(); }
+  });
+
+  // ---------- states: loading → data / empty / error ----------
+  function renderAll() { renderTable(); renderChart(); renderRtpCard(); }
+  function showLoading() {
+    body.innerHTML = skeletonRows(6); tableState.innerHTML = '';
+    document.getElementById('injTable').tHead.hidden = false;
+    document.getElementById('chartBody').innerHTML = '<div class="stack"><div class="sk sk-block"></div><div class="sk sk-line mid"></div></div>';
+    document.getElementById('chartTotal').style.display = 'none';
+    document.getElementById('rtpBody').innerHTML = rtpSkeleton();
+    document.getElementById('rtpBadge').innerHTML = '';
+    document.getElementById('resultCount').textContent = '';
+    document.getElementById('footCount').innerHTML = '<span class="loading-row"><span class="spinner"></span>Loading injuries…</span>';
+  }
+  function showError() {
+    body.innerHTML = ''; document.getElementById('injTable').tHead.hidden = true;
+    tableState.innerHTML = '<div class="stack" style="padding:var(--card-pad)">' + errorHtml('injuries') + '</div>';
+    document.getElementById('chartBody').innerHTML = errorHtml('days lost'); document.getElementById('chartTotal').style.display = 'none';
+    document.getElementById('rtpBody').innerHTML = errorHtml('the return-to-play plan');
+    document.getElementById('footCount').textContent = F.MISSING;
+  }
+  function load() {
+    showLoading();
+    if (DEMO === 'loading') return;
+    setTimeout(function () {
+      if (DEMO === 'error') return showError();
+      if (DEMO === 'empty') { injuries = []; weeks = weeks.map(function (w) { return { start: w.start, days: null }; }); }
+      renderAll();
+    }, 700);
+  }
+  load();
+})();
+</script>
+</body>
+</html>
