@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Meridian · Design System</title>
-<link rel="stylesheet" href="tokens.css?v=20261130p">
-<link rel="stylesheet" href="components.css?v=20261130p">
+<link rel="stylesheet" href="tokens.css?v=20261130q">
+<link rel="stylesheet" href="components.css?v=20261130q">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.1/src/regular/style.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -147,6 +147,9 @@
   .bn-steps li div{display:flex;flex-direction:column;gap:4px}
   .bn-steps b{font-size:var(--text-sm);color:var(--text)}
   .bn-n{flex:none;width:22px;height:22px;border-radius:50%;background:var(--accent-soft);color:var(--accent-text);display:grid;place-items:center;font-weight:700;font-size:var(--text-xs)}
+  /* caret demo in the States table (docs only — real inputs use the native caret) */
+  .sg-caret-demo{background-image:linear-gradient(var(--caret-a),var(--caret-a));background-repeat:no-repeat;background-size:1.5px 16px;background-position:61px 50%;animation:sg-caret 2s steps(1,end) infinite}
+  @keyframes sg-caret{0%{background-image:linear-gradient(var(--caret-a),var(--caret-a))}25%{background-image:none}50%{background-image:linear-gradient(var(--caret-b),var(--caret-b))}75%{background-image:none}100%{background-image:linear-gradient(var(--caret-a),var(--caret-a))}}
 </style>
 </head>
 <body>
@@ -498,7 +501,7 @@ dialog::backdrop { background: var(--scrim); }
       <div class="cmp" data-cmp><div class="cmp-bar"><button class="cmp-tab active" data-t="preview">Preview</button><button class="cmp-tab" data-t="code">Code</button><button class="cmp-copy"><i class="ph ph-copy"></i>Copy</button></div>
         <div class="cmp-view" data-p="preview" style="flex-direction:column;align-items:stretch">
 <div style="width:100%;overflow-x:auto"><table class="sg-states">
-<thead><tr><th></th><th>Default</th><th>Hover</th><th>Pressed</th><th>Keyboard focus</th><th>Disabled</th></tr></thead><tbody><tr><td class="lay-area">Button</td><td><button class="btn ">Export</button></td><td><button class="btn is-hover">Export</button></td><td><button class="btn is-pressed">Export</button></td><td><button class="btn is-focus">Export</button></td><td><button class="btn is-disabled">Export</button></td></tr><tr><td class="lay-area">Primary</td><td><button class="btn primary ">Save</button></td><td><button class="btn primary is-hover">Save</button></td><td><button class="btn primary is-pressed">Save</button></td><td><button class="btn primary is-focus">Save</button></td><td><button class="btn primary is-disabled">Save</button></td></tr><tr><td class="lay-area">Ghost</td><td><button class="btn ghost ">Cancel</button></td><td><button class="btn ghost is-hover">Cancel</button></td><td><button class="btn ghost is-pressed">Cancel</button></td><td><button class="btn ghost is-focus">Cancel</button></td><td><button class="btn ghost is-disabled">Cancel</button></td></tr><tr><td class="lay-area">Destructive</td><td><button class="btn ghost danger "><i class="ph ph-trash"></i>Delete</button></td><td><button class="btn ghost danger is-hover"><i class="ph ph-trash"></i>Delete</button></td><td><button class="btn ghost danger is-pressed"><i class="ph ph-trash"></i>Delete</button></td><td><button class="btn ghost danger is-focus"><i class="ph ph-trash"></i>Delete</button></td><td><button class="btn ghost danger is-disabled"><i class="ph ph-trash"></i>Delete</button></td></tr><tr><td class="lay-area">Icon button</td><td><button class="icon-btn " aria-label="More"><i class="ph ph-dots-three"></i></button></td><td><button class="icon-btn is-hover" aria-label="More"><i class="ph ph-dots-three"></i></button></td><td><button class="icon-btn is-pressed" aria-label="More"><i class="ph ph-dots-three"></i></button></td><td><button class="icon-btn is-focus" aria-label="More"><i class="ph ph-dots-three"></i></button></td><td><button class="icon-btn is-disabled" aria-label="More"><i class="ph ph-dots-three"></i></button></td></tr><tr><td class="lay-area">Input</td><td><input class="input " placeholder="Search" style="width:130px"></td><td><input class="input is-hover" placeholder="Search" style="width:130px"></td><td><span class="soft">—</span></td><td><input class="input is-focus" value="Squat" style="width:130px"></td><td><input class="input is-disabled" placeholder="Search" disabled style="width:130px"></td></tr><tr><td class="lay-area">Nav item</td><td><a class="nav-item " style="width:130px"><i class="ph ph-users"></i>Players</a></td><td><a class="nav-item is-hover" style="width:130px"><i class="ph ph-users"></i>Players</a></td><td><span class="soft">—</span></td><td><a class="nav-item is-focus" style="width:130px"><i class="ph ph-users"></i>Players</a></td><td><a class="nav-item is-disabled" style="width:130px"><i class="ph ph-users"></i>Players</a></td></tr><tr><td class="lay-area">Filter chip</td><td><button class="fchip ">Position</button></td><td><button class="fchip is-hover">Position</button></td><td><span class="soft">—</span></td><td><button class="fchip is-focus">Position</button></td><td><button class="fchip is-disabled">Position</button></td></tr></tbody></table></div>
+<thead><tr><th></th><th>Default</th><th>Hover</th><th>Pressed</th><th>Keyboard focus</th><th>Disabled</th></tr></thead><tbody><tr><td class="lay-area">Button</td><td><button class="btn ">Export</button></td><td><button class="btn is-hover">Export</button></td><td><button class="btn is-pressed">Export</button></td><td><button class="btn is-focus">Export</button></td><td><button class="btn is-disabled">Export</button></td></tr><tr><td class="lay-area">Primary</td><td><button class="btn primary ">Save</button></td><td><button class="btn primary is-hover">Save</button></td><td><button class="btn primary is-pressed">Save</button></td><td><button class="btn primary is-focus">Save</button></td><td><button class="btn primary is-disabled">Save</button></td></tr><tr><td class="lay-area">Ghost</td><td><button class="btn ghost ">Cancel</button></td><td><button class="btn ghost is-hover">Cancel</button></td><td><button class="btn ghost is-pressed">Cancel</button></td><td><button class="btn ghost is-focus">Cancel</button></td><td><button class="btn ghost is-disabled">Cancel</button></td></tr><tr><td class="lay-area">Destructive</td><td><button class="btn ghost danger "><i class="ph ph-trash"></i>Delete</button></td><td><button class="btn ghost danger is-hover"><i class="ph ph-trash"></i>Delete</button></td><td><button class="btn ghost danger is-pressed"><i class="ph ph-trash"></i>Delete</button></td><td><button class="btn ghost danger is-focus"><i class="ph ph-trash"></i>Delete</button></td><td><button class="btn ghost danger is-disabled"><i class="ph ph-trash"></i>Delete</button></td></tr><tr><td class="lay-area">Icon button</td><td><button class="icon-btn " aria-label="More"><i class="ph ph-dots-three"></i></button></td><td><button class="icon-btn is-hover" aria-label="More"><i class="ph ph-dots-three"></i></button></td><td><button class="icon-btn is-pressed" aria-label="More"><i class="ph ph-dots-three"></i></button></td><td><button class="icon-btn is-focus" aria-label="More"><i class="ph ph-dots-three"></i></button></td><td><button class="icon-btn is-disabled" aria-label="More"><i class="ph ph-dots-three"></i></button></td></tr><tr><td class="lay-area">Input</td><td><input class="input " placeholder="Search" style="width:130px"></td><td><input class="input is-hover" placeholder="Search" style="width:130px"></td><td><span class="soft">—</span></td><td><div style="display:flex;flex-direction:column;gap:4px"><input class="input is-focus sg-caret-demo" value="Squat" style="width:130px"><span class="soft" style="font-size:11px">no stroke · caret blinks white ↔ blue</span></div></td><td><input class="input is-disabled" placeholder="Search" disabled style="width:130px"></td></tr><tr><td class="lay-area">Nav item</td><td><a class="nav-item " style="width:130px"><i class="ph ph-users"></i>Players</a></td><td><a class="nav-item is-hover" style="width:130px"><i class="ph ph-users"></i>Players</a></td><td><span class="soft">—</span></td><td><a class="nav-item is-focus" style="width:130px"><i class="ph ph-users"></i>Players</a></td><td><a class="nav-item is-disabled" style="width:130px"><i class="ph ph-users"></i>Players</a></td></tr><tr><td class="lay-area">Filter chip</td><td><button class="fchip ">Position</button></td><td><button class="fchip is-hover">Position</button></td><td><span class="soft">—</span></td><td><button class="fchip is-focus">Position</button></td><td><button class="fchip is-disabled">Position</button></td></tr></tbody></table></div>
 <div class="sg-states-extra">
   <div><span class="eyebrow">Selected</span><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><a class="nav-item active" style="width:130px"><i class="ph ph-users"></i>Players</a><button class="fchip active">Personal</button><button class="pg-btn on">2</button></div><span class="soft">#1F1F1F fill + #E6E6E6 text — never blue</span></div>
   <div><span class="eyebrow">Loading</span><div style="display:flex;gap:8px"><button class="btn primary loading"><span>Save</span></button><button class="btn loading"><span>Export</span></button></div><span class="soft">keeps its width; can't be clicked twice</span></div>
@@ -519,6 +522,7 @@ dialog::backdrop { background: var(--scrim); }
    hover     elevated control → #262626 (--state-hover); row on a card → --state-hover-subtle
    pressed   #2E2E2E (--state-pressed); primary → --accent-pressed
    focus     blue ring (--focus-ring) — keyboard only (:focus-visible), never remove it
+             text inputs: NO stroke or glow — the caret blinks white → blue → white (--caret-a / --caret-b)
    disabled  same look at 40% (--disabled-opacity), cursor not-allowed, no hover
    selected  --state-selected #1F1F1F + #E6E6E6 text (not blue)
    loading   .loading on the button — never disable-and-relabel "Saving…"        */</code></pre></div>
@@ -758,7 +762,7 @@ dialog::backdrop { background: var(--scrim); }
       </div>
     </section>
 
-    <section id="inputs"><h2 class="c-name">Input</h2><p class="c-desc">Text input, search field (icon), select.</p>
+    <section id="inputs"><h2 class="c-name">Input</h2><p class="c-desc">Text input, search field (icon), select. On focus there is <strong>no blue stroke or glow</strong> — the text caret blinks white → blue (CTA) → white → blue. Invalid fields still get the red border.</p>
       <div class="cmp" data-cmp><div class="cmp-bar"><button class="cmp-tab active" data-t="preview">Preview</button><button class="cmp-tab" data-t="code">Code</button><button class="cmp-copy"><i class="ph ph-copy"></i>Copy</button></div>
         <div class="cmp-view col" data-p="preview" style="max-width:360px">
           <input class="input" placeholder="Text input">
@@ -2010,14 +2014,14 @@ dialog::backdrop { background: var(--scrim); }
   </main>
 </div>
 
-<script src="icons.js?v=20261130p"></script>
-<script src="datepicker.js?v=20261130p"></script>
-<script src="dropdown.js?v=20261130p"></script>
-<script src="toast.js?v=20261130p"></script>
-<script src="overlay.js?v=20261130p"></script>
-<script src="table.js?v=20261130p"></script>
-<script src="clip-player.js?v=20261130p"></script>
-<script src="format.js?v=20261130p"></script>
+<script src="icons.js?v=20261130q"></script>
+<script src="datepicker.js?v=20261130q"></script>
+<script src="dropdown.js?v=20261130q"></script>
+<script src="toast.js?v=20261130q"></script>
+<script src="overlay.js?v=20261130q"></script>
+<script src="table.js?v=20261130q"></script>
+<script src="clip-player.js?v=20261130q"></script>
+<script src="format.js?v=20261130q"></script>
 <script>
   var cs=getComputedStyle(document.documentElement);
   function resolve(n){var v=cs.getPropertyValue(n).trim();var m=v.match(/^var\((--[\w-]+)\)$/);if(m)v=cs.getPropertyValue(m[1]).trim();return v;}

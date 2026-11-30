@@ -268,7 +268,9 @@
   --state-selected: var(--bg-elevated);        /* chosen item: nav pill, segment, chip   */
   --disabled-opacity: .4;                      /* disabled = same look at 40%, no hover  */
   --focus-ring: 0 0 0 2px var(--bg-page), 0 0 0 4px var(--accent);   /* keyboard focus  */
-  --border-focus:   var(--accent);             /* inputs: border turns blue on focus     */
+  --border-focus:   var(--accent);             /* focus outline for non-text controls (not text inputs) */
+  --caret-a:        var(--text-strong);        /* text caret, 1st blink (white)          */
+  --caret-b:        var(--accent);             /* text caret, 2nd blink (CTA blue)       */
   --border-error:   var(--status-review);      /* inputs: invalid                         */
 
   /* ======================================================================

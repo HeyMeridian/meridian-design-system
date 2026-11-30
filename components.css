@@ -109,7 +109,7 @@ i.ph{font-size:var(--icon-md);line-height:1;display:inline-flex;align-items:cent
   border-radius:var(--radius-md);outline:none;
 }
 .input::placeholder{color:var(--text-soft)}
-.input:focus,.select:focus{border-color:var(--accent)}
+.input,.textarea{caret-color:var(--caret-a)}
 .select{appearance:none;cursor:pointer;background-image:none}
 /* search field with a leading icon: wrap input in .field */
 .field{position:relative;display:flex;align-items:center}
@@ -726,7 +726,13 @@ i.ph{font-size:var(--icon-md);line-height:1;display:inline-flex;align-items:cent
 /* inputs */
 .input,.select,.textarea{transition:border-color var(--dur-fast) var(--ease),box-shadow var(--dur-fast) var(--ease)}
 .input:hover,.select:hover,.textarea:hover,.input.is-hover{border-color:var(--pill-border)}
-.input:focus,.select:focus,.textarea:focus,.input.is-focus{border-color:var(--border-focus);box-shadow:0 0 0 3px var(--accent-soft)}
+/* text entry focus: NO blue stroke or glow (owner decision). Focus shows as the caret, which
+   blinks white → blue (CTA) → white → blue. Each blink of the caret is ~1s, so the colour swaps
+   every 1s on a 2s loop: the caret is visible in each half once, in alternating colours. */
+.input:focus,.select:focus,.textarea:focus,.input.is-focus{border-color:var(--border);box-shadow:none;outline:none}
+.input:hover:focus,.textarea:hover:focus{border-color:var(--pill-border)}
+.input:focus,.textarea:focus{animation:ds-caret 2s steps(1,end) infinite}
+@keyframes ds-caret{0%{caret-color:var(--caret-a)}50%{caret-color:var(--caret-b)}100%{caret-color:var(--caret-a)}}
 .input:disabled,.select:disabled,.textarea:disabled,.input.is-disabled{opacity:var(--disabled-opacity);cursor:not-allowed}
 .input[aria-invalid="true"],.textarea[aria-invalid="true"],.form-field.invalid .input,.form-field.invalid .textarea,.form-field.invalid .dd-btn{border-color:var(--border-error)}
 @keyframes ds-spin{to{transform:rotate(360deg)}}

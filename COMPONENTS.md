@@ -238,10 +238,10 @@ Tiny uppercase state pill. Modifiers: confirmed · open · flag.
 ## Input
 `styleguide.html#inputs`
 
-Text input, search field (icon), select.
+Text input, search field (icon), select. On focus there is no blue stroke or glow — the text caret blinks white → blue (CTA) → white → blue. Invalid fields still get the red border.
 
 - **Use:** Free text and search. Search with icon = `.field > i.ph + .input`; in the app header use `.input.filled`.
-- **Not for:** Choosing from a fixed list (Dropdown), dates (Date picker), long text (`.textarea`).
+- **Not for:** Choosing from a fixed list (Dropdown), dates (Date picker), long text (`.textarea`). Adding a focus border/glow — focus is the white ↔ blue blinking caret only.
 
 ```html
 <input class="input" placeholder="Text input">

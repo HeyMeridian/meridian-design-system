@@ -25,7 +25,7 @@ USAGE = {
                "Navigation between pages (use a link / `.nav-item`). Two primary buttons side by side. A grey `.btn.ghost` for delete (reads as disabled). Solid `.btn.danger` anywhere except the confirm dialog's button.", ""),
  "badges":    ("A record's status. Session outcome: `.plan` / `.partial` / `.review` / `.neutral` / `.warning`. Availability (injuries, squad): `.full` / `.mod` / `.out` — a separate set, never mapped onto plan/partial/review.", "Generic labels or counts (use `.pill`). Picking a colour for decoration.", ""),
  "tags":      ("Tiny uppercase state on a review item (confirmed · open · flag).", "Anything outside review rows — use `.badge`.", ""),
- "inputs":    ("Free text and search. Search with icon = `.field > i.ph + .input`; in the app header use `.input.filled`.", "Choosing from a fixed list (Dropdown), dates (Date picker), long text (`.textarea`).", ""),
+ "inputs":    ("Free text and search. Search with icon = `.field > i.ph + .input`; in the app header use `.input.filled`.", "Choosing from a fixed list (Dropdown), dates (Date picker), long text (`.textarea`). Adding a focus border/glow — focus is the white ↔ blue blinking caret only.", ""),
  "dropdown":  ("Pick one of many (6+) options, or a ⋯ action menu (`data-dropdown=\"menu\"`).", "2–5 options that should all be visible (radio / segmented tabs). Native `<select>`.", "dropdown.js"),
  "formfield": ("Every form control: label above → control → help / error. `.form-row` puts two side by side.", "A lone search box in a toolbar (just `.field`).", ""),
  "choices":   ("Checkbox = several choices / agree. Radio = one of 2–5 visible options. Switch = an on/off that applies immediately.", "Switch inside a form that has a Save button (use checkbox).", ""),

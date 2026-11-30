@@ -75,7 +75,8 @@ never invent a style. Dark theme only · desktop only · Urbanist · Phosphor ic
    only when nothing fits (§6).
 3. **States come free** — never hand-style hover/pressed/focus/disabled. Disabled = `disabled`
    attribute; selected = `.active`/`.on` (#1F1F1F fill, never blue); submitting = `.btn.loading`.
-   Never remove the focus ring.
+   Never remove the focus ring — except text inputs: they show focus by the caret blinking
+   white → blue (`--caret-a` / `--caret-b`), with no border colour change or glow (owner decision).
    Destructive: `.btn.ghost.danger` starts it (in drawer/dialog footers it sits on the far left,
    `margin-right:auto`); the solid `.btn.danger` appears only as the confirm dialog's button.
 4. **Status colours mean status** (plan met green · partial orange · needs review red · not
