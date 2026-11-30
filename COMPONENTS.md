@@ -822,10 +822,10 @@ Top of every page below the app header: back link (or breadcrumbs when deeper th
 ## Filter bar
 `styleguide.html#filterbar` · needs `dropdown.js`
 
-Search, quick-filter chips, more options in dropdowns, the result count and Clear filters on the right. Sits between the page header and the table or grid.
+Search, quick-filter chips, more options in dropdowns, the result count and Clear filters on the right. Sits between the page header (24px above) and the table or grid (16px below — built into .filter-bar).
 
 - **Use:** Above a table or grid that can be searched/filtered: search, quick-filter chips, dropdowns, result count, Clear filters.
-- **Not for:** 4+ extra filters inline (put them in a Filters popover).
+- **Not for:** 4+ extra filters inline (put them in a Filters popover). Adding your own margin — `.filter-bar` already leaves 16px below it.
 
 ```html
 <div class="filter-bar">                          <!-- 8px between controls -->

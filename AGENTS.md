@@ -85,7 +85,7 @@ never invent a style. Dark theme only · desktop only · Urbanist · Phosphor ic
    (`--radius-lg` is also 12px on purpose — an owner decision; write `--radius-md` in new code.)
 6. **Icons:** Phosphor only — `<i class="ph ph-NAME"></i>`. Play buttons: circular, filled triangle.
 7. **Logo:** files in `assets/` only; white lockup `<img class="logo">` (22px); never redraw/recolour.
-8. **Layout:** back link / breadcrumbs only on pages below the top level (Home, Gym, Players… have none) · sidebar 197 · 12px sidebar inset · 16px page margin · 24px top · 16px between cards
+8. **Layout:** page header → 24px → filter bar → 16px → table/grid (both built in) · back link / breadcrumbs only on pages below the top level (Home, Gym, Players… have none) · sidebar 197 · 12px sidebar inset · 16px page margin · 24px top · 16px between cards
    · 32px between sections · 12px inside cards · 8px label→value · 4px minimum. Spans 6+6, 3×4,
    4×3, 8+4. Desktop only: design 1280, min 1200 — no mobile breakpoints.
 9. **Layers & shadows:** cards flat. Floating = `--shadow-menu` (tooltip, popover) or `--shadow-pop`

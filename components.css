@@ -935,7 +935,7 @@ dialog.drawer.lg{width:560px}
 .crumbs i.ph{font-size:var(--icon-sm);color:var(--text-faint)}
 .crumbs [aria-current]{color:var(--text)}
 
-.filter-bar{display:flex;align-items:center;gap:var(--label-gap);flex-wrap:wrap}
+.filter-bar{display:flex;align-items:center;gap:var(--label-gap);flex-wrap:wrap;margin-bottom:var(--grid-gap)}   /* 16px to the table / grid it filters */
 .filter-bar .field{width:240px}
 .filter-bar .fb-sep{width:1px;height:24px;background:var(--separator);margin:0 var(--space-1)}
 .filter-bar .fb-end{margin-left:auto;display:flex;align-items:center;gap:var(--space-3);font-size:var(--text-sm);color:var(--text-soft)}

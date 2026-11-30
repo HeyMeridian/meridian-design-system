@@ -50,7 +50,7 @@ USAGE = {
  "table":     ("Lists of records people compare, sort or export: players, sessions, sets.", "A handful of items with one value each (List row / Stat bar).", "table.js"),
  "pagination":("Tables longer than 20 rows; `Load more` for feeds and clip lists.", "", ""),
  "pagehead":  ("Top of every page under the app header: back link or breadcrumbs, title, actions, one line of context.", "Top-level pages don't get a back link — the sidebar is the way back.", ""),
- "filterbar": ("Above a table or grid that can be searched/filtered: search, quick-filter chips, dropdowns, result count, Clear filters.", "4+ extra filters inline (put them in a Filters popover).", "dropdown.js"),
+ "filterbar": ("Above a table or grid that can be searched/filtered: search, quick-filter chips, dropdowns, result count, Clear filters.", "4+ extra filters inline (put them in a Filters popover). Adding your own margin — `.filter-bar` already leaves 16px below it.", "dropdown.js"),
  "clipplayer":("Playing a full exercise clip with moments (reps/events) as ticks + chips; inside a dialog for a lightbox.", "Thumbnails in lists (`.thumb`, `.rr-thumb`).", "clip-player.js"),
  "datepicker":("Any date choice.", "Native `<input type=\"date\">`. Week navigation (Day strip).", "datepicker.js"),
  "daystrip":  ("Moving through a week day by day (Gym page header).", "Picking an arbitrary date (Date picker).", "datepicker.js (optional, for the picker inside)"),
