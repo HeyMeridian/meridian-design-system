@@ -12,6 +12,7 @@
 <script src="../dropdown.js" defer></script>
 <script src="../overlay.js" defer></script>
 <script src="../toast.js" defer></script>
+<script src="coach-data.js" defer></script>
 <script src="pitch.js" defer></script>
 <style>
 .pitch-verdict fieldset { border: 0; margin: 0; padding: 0; }
@@ -27,6 +28,7 @@
   <aside class="sidebar">
     <div class="side-logo"><img class="logo" src="../assets/meridian-logo-white.svg" alt="Meridian"></div>
     <nav class="side-nav" aria-label="Examples">
+      <a class="nav-item" href="home.html"><i class="ph ph-house" aria-hidden="true"></i>Coach home</a>
       <a class="nav-item" href="gym.html"><i class="ph ph-barbell" aria-hidden="true"></i>Gym sessions</a>
       <a class="nav-item active" href="pitch.html" aria-current="page"><i class="ph ph-soccer-ball" aria-hidden="true"></i>Pitch sessions</a>
       <a class="nav-item" href="players.html"><i class="ph ph-users" aria-hidden="true"></i>Players</a>
@@ -81,7 +83,10 @@
       <div class="grid">
         <section class="card span-12 stack" aria-labelledby="session-summary-title">
           <div class="toolbar"><h2 class="title" id="session-summary-title">Session summary</h2><span id="session-status"></span></div>
-          <div><a class="link" id="weekly-plan-link" href="planning.html?session=f04" hidden>Open weekly plan</a></div>
+          <div class="cluster">
+            <a class="link" id="weekly-plan-link" href="planning.html?session=f04" hidden>Open weekly plan</a>
+            <a class="link" id="match-analysis-link" href="match.html" hidden>Open match analysis</a>
+          </div>
           <div class="cluster pitch-metrics" id="session-summary"></div>
         </section>
       </div>

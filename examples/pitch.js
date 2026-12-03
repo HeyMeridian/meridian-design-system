@@ -18,14 +18,6 @@
     12: 760, 13: 520, 14: 970, 15: 330, 17: 300, 18: 780, 19: 540, 20: 320,
     21: 990, 23: 310, 24: 640, 25: 620
   };
-  const drills = [
-    { name: 'Warm-up', minutes: 12, intensity: 62, demand: [52, 20, 18, 58], time: 1, zones: [[0.35, 0.30], [0.35, 0.70], [0.50, 0.50]] },
-    { name: 'Passing combinations', minutes: 12, intensity: 58, demand: [45, 12, 8, 70], time: 192, zones: [[0.30, 0.30], [0.45, 0.62], [0.60, 0.35]] },
-    { name: 'Rondo 6v2', minutes: 14, intensity: 54, demand: [40, 8, 5, 96], time: 480, zones: [[0.35, 0.50], [0.65, 0.50]] },
-    { name: 'Hexagon possession', minutes: 16, intensity: 82, demand: [74, 48, 40, 92], time: 1177, zones: [[0.50, 0.50], [0.42, 0.35], [0.58, 0.65]] },
-    { name: 'Small-sided game', minutes: 22, intensity: 108, demand: [118, 92, 96, 112], time: 1800, zones: [[0.50, 0.48], [0.66, 0.30], [0.34, 0.66], [0.78, 0.58]] },
-    { name: 'Finishing', minutes: 12, intensity: 46, demand: [38, 44, 52, 50], time: 2815, zones: [[0.86, 0.50], [0.72, 0.40], [0.72, 0.62]] }
-  ];
   const squadGroups = { all: 'Whole squad', defence: 'Defenders', midfield: 'Midfielders', attack: 'Attackers' };
   const layers = { occupancy: 'Occupancy', speed: 'High-speed', acceleration: 'Acceleration / deceleration' };
   const players = [
@@ -33,23 +25,9 @@
     [4, 'R. Calder', 'defence'], [8, 'O. Brandt', 'midfield'], [11, 'K. Ilunga', 'attack'],
     [3, 'M. Sato', 'defence'], [21, 'J. Akande', 'attack']
   ];
-  const categories = { data: 'Data check', staff: 'Staff focus', tactical: 'Tactical' };
-  const flags = [
-    { id: 'p13', name: 'Hard stop', shirt: 13, category: 'data', drill: 4, time: 2050, metric: 'Deceleration', unit: 'm/s²', peak: -5.8 },
-    { id: 'p7', name: 'Sprint peak', shirt: 7, category: 'staff', drill: 4, time: 2485, metric: 'Speed', unit: 'km/h', peak: 31.4 },
-    { id: 'p21', name: 'Contact', shirt: 21, category: 'tactical', drill: 5, time: 2970, metric: 'Impact', unit: 'g', peak: 4.2 },
-    { id: 'p4', name: 'Signal drop', shirt: 4, category: 'data', drill: 3, time: 1442, metric: 'Signal gap', unit: 's', peak: 2.1 },
-    { id: 'p10', name: 'Press trigger', shirt: 10, category: 'tactical', drill: 2, time: 740, metric: 'Acceleration', unit: 'm/s²', peak: 6.1 },
-    { id: 'p8', name: 'Recovery run', shirt: 8, category: 'staff', drill: 4, time: 2268, metric: 'Speed', unit: 'km/h', peak: 29.8 }
-  ];
-  const verdicts = {
-    confirm: { label: 'Confirmed', tone: 'plan' },
-    correct: { label: 'Corrected', tone: 'partial' },
-    dismiss: { label: 'Dismissed', tone: 'neutral' }
-  };
+  const { categories, drills, flags, verdicts, pitchKey: storageKey, readSaved } = MeridianCoachData;
   const f03 = 'pitch.html?session=f03';
   const reviewUrl = f03 + '&view=review';
-  const storageKey = 'meridian.pitch-example.v1';
   const footageDuration = 3355;
   const query = new URLSearchParams(location.search);
   const session = sessions.find((entry) => entry.id === query.get('session'));
@@ -63,7 +41,8 @@
   let reviews = readReviews();
   let typeFilter = 'all';
   let categoryFilter = 'all';
-  let drillIndex = 4;
+  const requestedDrill = query.has('drill') ? Number(query.get('drill')) : 4;
+  let drillIndex = Number.isInteger(requestedDrill) && drills[requestedDrill] ? requestedDrill : 4;
   let layer = 'occupancy';
   let group = 'all';
   let selected = flags.find((flag) => flag.id === query.get('flag')) || flags[0];
@@ -100,16 +79,11 @@
   }
 
   function readReviews() {
-    if (temporaryReviews) return temporaryReviews;
-    try {
-      return JSON.parse(localStorage.getItem(storageKey)) || {};
-    } catch (error) {
-      return {};
-    }
+    return temporaryReviews || readSaved(storageKey);
   }
 
   function historyFor(flag) {
-    return reviews[flag.id] || [];
+    return MeridianCoachData.historyFor(reviews, flag.id);
   }
 
   function latest(flag) {
@@ -187,7 +161,8 @@
       + stat('Intensity', format.unit(session.intensity, 'm/min'))
       + stat('High-speed distance', format.unit(session.highSpeed, 'm'));
     byId('analytics').hidden = session.id !== 'f03';
-    byId('session-empty').hidden = session.id === 'f03';
+    byId('session-empty').hidden = session.id === 'f03' || session.id === 'away';
+    byId('match-analysis-link').hidden = session.id !== 'away';
     byId('page-actions').hidden = session.id !== 'f03';
     byId('weekly-plan-link').hidden = session.id !== 'f04';
     if (session.id !== 'f03') return;
@@ -227,19 +202,11 @@
     const columns = ['Defensive third', 'Middle third', 'Attacking third'];
     const rows = ['Left', 'Centre', 'Right'];
     const shift = { all: 0, defence: -0.16, midfield: 0, attack: 0.16 }[group];
-    const spread = { occupancy: 0.07, speed: 0.035, acceleration: 0.02 }[layer];
-    const cells = rows.map((_, row) => columns.map((_, column) => drill.zones.reduce((value, [x, y], index) => {
-      const dx = (column + 0.5) / 3 - x - shift;
-      const dy = (row + 0.5) / 3 - y;
-      const weight = layer === 'speed' ? x : layer === 'acceleration' ? 1 / (1 + index) : 1;
-      return value + weight * Math.exp(-(dx * dx + dy * dy) / spread);
-    }, 0)));
-    const max = Math.max(...cells.flat());
+    const cells = MeridianCoachData.pitchZoneScores(drill, layer, shift);
     byId('pitch-zones').innerHTML = '<table class="heatmap" aria-label="' + layers[layer] + ' index from 0 to 100 · '
       + squadGroups[group] + '"><thead><tr><th scope="col">Lane</th>'
       + columns.map((heading) => '<th scope="col">' + heading + '</th>').join('') + '</tr></thead><tbody>'
-      + rows.map((label, row) => '<tr><th class="h-row" scope="row">' + label + '</th>' + cells[row].map((value) => {
-        const score = Math.round(value / max * 100);
+      + rows.map((label, row) => '<tr><th class="h-row" scope="row">' + label + '</th>' + cells[row].map((score) => {
         return '<td class="cell h' + Math.min(8, 1 + Math.floor(score / 13)) + '">' + format.num(score) + '</td>';
       }).join('') + '</tr>').join('') + '</tbody></table>';
   }
@@ -352,7 +319,7 @@
       Object.assign(entry, { time, category: categoryInput.dropdown.value, note });
     }
     const current = readReviews();
-    reviews = { ...current, [selected.id]: [...(current[selected.id] || []), entry] };
+    reviews = { ...current, [selected.id]: [...MeridianCoachData.historyFor(current, selected.id), entry] };
     let saved = true;
     try {
       localStorage.setItem(storageKey, JSON.stringify(reviews));

@@ -3,26 +3,7 @@
 
   const format = MeridianFormat;
   const byId = (id) => document.getElementById(id);
-  const plan = {
-    rec: { day: 0, kind: 'Recovery', time: '10:00', name: 'Pool + mobility', venue: 'Aquatic centre', players: 22, load: 210, target: [150, 260], stage: 4, blocks: [['Pool', 25, 'Easy'], ['Mobility', 20, 'Flow']] },
-    gymrec: { day: 0, kind: 'Gym', time: '11:30', name: 'Recovery gym', venue: 'Gym 1', players: 18, load: 120, target: [80, 160], stage: 4, report: 'gym.html?session=recovery', blocks: [['Bike', 15, 'Z1'], ['Core', 20, '3 × 8']] },
-    f03: { day: 1, kind: 'Pitch', time: '10:30', name: 'Training F03', venue: 'Pitch 1', players: 22, load: 640, target: [560, 700], stage: 4, report: 'pitch.html?session=f03', blocks: [['Warm-up', 12, '62 m/min'], ['Passing', 12, '58 m/min'], ['Rondo 6v2', 14, '54 m/min'], ['Hexagon', 16, '82 m/min'], ['Small-sided', 22, '108 m/min'], ['Finishing', 12, '46 m/min']] },
-    f04: { day: 2, kind: 'Pitch', time: '10:30', name: 'Training F04', venue: 'Pitch 2', players: 22, load: 620, target: [540, 680], stage: 1, report: 'pitch.html?session=f04', blocks: [['Activation', 15, '50 m/min'], ['Rondo 6v2', 15, '70 m/min'], ['8v8 + GK', 30, '98 m/min'], ['Finishing', 18, '45 m/min']] },
-    gymlp: { day: 2, kind: 'Gym', time: '15:00', name: 'Lower power', venue: 'Gym 1', players: 20, load: 260, target: [220, 300], stage: 1, report: 'gym.html?session=power', blocks: [['Squat', 15, '4 × 5'], ['Nordic', 10, '3 × 4'], ['Jumps', 12, '4 × 3']] },
-    f05: { day: 3, kind: 'Pitch', time: '10:30', name: 'Tactical F05', venue: 'Pitch 1', players: 20, load: 590, target: [420, 520], stage: 0, blocks: [['Warm-up', 15, '52 m/min'], ['Shape 11v0', 20, '40 m/min'], ['Set pieces', 20, '30 m/min'], ['9v9 press', 22, '102 m/min']] },
-    gymup: { day: 3, kind: 'Gym', time: '14:30', name: 'Upper + core', venue: 'Gym 1', players: 20, load: 180, target: [150, 220], stage: 0, report: 'gym.html?session=upper', blocks: [['Press', 15, '4 × 6'], ['Pull', 15, '4 × 6'], ['Core', 10, '3 × 10']] },
-    act: { day: 4, kind: 'Pitch', time: '11:00', name: 'Activation', venue: 'Pitch 2', players: 20, load: 300, target: [260, 340], stage: 0, blocks: [['Speed', 12, 'Sprints'], ['Rondo', 15, '65 m/min'], ['Set pieces', 18, '30 m/min']] },
-    gymact: { day: 4, kind: 'Gym', time: '12:15', name: 'Primer', venue: 'Gym 2', players: 16, load: 80, target: [60, 120], stage: 0, report: 'gym.html?session=activation', blocks: [['Primer', 20, 'Light']] },
-    match: { day: 5, kind: 'Match', time: '15:00', name: 'Match · Home', venue: 'Stadium', players: 20, load: 980, stage: 1, blocks: [['First half', 45, 'Match'], ['Second half', 45, 'Match']] }
-  };
-  const stages = [
-    { label: 'Draft', tone: 'neutral', next: 'Publish session' },
-    { label: 'Published', tone: 'neutral', next: 'Start session' },
-    { label: 'In progress', tone: 'partial', next: 'Mark session complete' },
-    { label: 'Completed', tone: 'plan', next: 'Close review' },
-    { label: 'Reviewed', tone: 'plan' }
-  ];
-  const weeklyDates = Array.from({ length: 7 }, (_, index) => '2026-11-' + (23 + index));
+  const { plan, stages, weeklyDates, planKey: key, stageOf, readSaved } = MeridianCoachData;
   const sampleDate = '2026-11-25';
   const players = [
     { shirt: 13, name: 'T. Lindqvist', status: 'Full', median: 7.5, energy: [4, 4, 3, 3, 4, 4, 4], soreness: [2, 3, 4, 3, 2, 2, 2], sleep: [7.6, 7.1, 6.4, 7.2, 7.8, 8.0, 7.4], load: [2050, 2240, 2160, 2390, 2260, 2420], deviation: 6, availability: 'FFFFF' },
@@ -34,7 +15,6 @@
   ];
   const availability = { F: ['Full', 'full'], M: ['Modified', 'mod'], X: ['Unavailable', 'out'] };
   const statusTone = { Full: 'full', Modified: 'mod', Rehab: 'out' };
-  const key = 'meridian.weekly-plan.v1';
   const params = new URLSearchParams(location.search);
   const requestedSession = params.get('session');
   const isReadiness = params.get('view') === 'readiness';
@@ -49,16 +29,7 @@
   }
 
   function readStages() {
-    if (draftState) return draftState;
-    try {
-      return JSON.parse(localStorage.getItem(key)) || {};
-    } catch (error) {
-      return {};
-    }
-  }
-
-  function stageOf(id, state) {
-    return Number.isInteger(state[id]) && stages[state[id]] ? state[id] : plan[id].stage;
+    return draftState || readSaved(key);
   }
 
   function pill(label, value) {

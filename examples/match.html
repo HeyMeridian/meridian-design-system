@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Match analysis · Meridian</title>
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="../components.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.1/src/regular/style.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Urbanist:wght@400;500;600;700;800&display=swap">
+<script src="../format.js" defer></script>
+<script src="../overlay.js" defer></script>
+<script src="match.js" defer></script>
+<style>
+.match-metrics { flex-wrap: wrap; }
+.match-board { display: block; width: 100%; border-radius: var(--radius-md); background: var(--bg-page); }
+.match-matrix .heatmap { width: 100%; }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="side-logo"><img class="logo" src="../assets/meridian-logo-white.svg" alt="Meridian"></div>
+    <nav class="side-nav" aria-label="Examples">
+      <a class="nav-item" href="home.html"><i class="ph ph-house" aria-hidden="true"></i>Coach home</a>
+      <a class="nav-item" href="pitch.html"><i class="ph ph-soccer-ball" aria-hidden="true"></i>Pitch sessions</a>
+      <a class="nav-item" id="match-nav" href="match.html"><i class="ph ph-chart-bar" aria-hidden="true"></i>Match analysis</a>
+      <a class="nav-item" id="specialist-nav" href="match.html?view=specialist"><i class="ph ph-flag" aria-hidden="true"></i>Specialist review</a>
+      <a class="nav-item" href="players.html"><i class="ph ph-users" aria-hidden="true"></i>Players</a>
+      <a class="nav-item" href="planning.html"><i class="ph ph-calendar-blank" aria-hidden="true"></i>Weekly plan</a>
+    </nav>
+  </aside>
+  <main class="page">
+    <header class="app-header"><span class="ctx">First team · Sample data</span></header>
+    <div class="page-head">
+      <a class="back" id="back"><i class="ph ph-caret-left" aria-hidden="true"></i><span></span></a>
+      <div class="ph-row"><h1 class="ph-title" id="title"></h1><div class="ph-actions">
+        <a class="btn" id="related"></a>
+      </div></div>
+      <span class="ph-sub" id="subtitle"></span>
+    </div>
+    <div class="filter-bar"><div class="segment" id="view-filters" role="group" aria-label="Analysis view"></div></div>
+    <div class="grid">
+      <section class="card span-12 stack" aria-labelledby="summary-title">
+        <h2 class="eyebrow" id="summary-title">Summary</h2>
+        <div class="cluster match-metrics" id="summary"></div>
+      </section>
+    </div>
+    <div class="grid" id="reports"></div>
+  </main>
+</div>
+<noscript><p class="alert error">Enable JavaScript to use match and specialist analysis.</p></noscript>
+</body>
+</html>

@@ -39,6 +39,14 @@ Then write markup with the component classes — copy it from the style guide or
 Claude then follows the rules, searches `COMPONENTS.md` for parts, looks values up in
 `TOKENS.md`, and builds anything new by the recipe in `AGENTS.md` §6.
 
+## Coach dashboard
+
+Open [Coach Home](examples/home.html) for the weekly microcycle, priority
+reviews, squad status and training load. Quick verdicts share the browser’s
+Pitch review history. Open [Match Analysis](examples/match.html) for the sample
+away match, or [Specialist Review](examples/match.html?view=specialist) for the
+goalkeeper, set-piece and opponent reports.
+
 ## Gym workflow
 
 Open [Gym sessions](examples/gym.html) through the local server to switch training
@@ -68,6 +76,14 @@ planned load, and advance a sample session from draft through review. Workflow
 changes are saved in the current browser. [Readiness](examples/planning.html?view=readiness)
 shows player check-ins, sleep and load history, training availability and the
 sample return-to-play pathway.
+
+## Biomechanics workflow
+
+Open [Movement Lab](examples/biomechanics.html) to inspect the screening matrix
+and open a player’s movement profile. [Assessment Capture](examples/biomechanics.html?view=capture)
+reviews the three sample jump trials and their recorded signals. Accepting a
+trial updates the jump result in the lab and profile. Verdicts are saved in
+the current browser.
 
 ## What's in here
 ```
