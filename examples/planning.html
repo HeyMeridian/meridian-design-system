@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Weekly plan · Meridian</title>
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="../components.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.1/src/regular/style.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Urbanist:wght@400;500;600;700;800&display=swap">
+<script src="../format.js" defer></script>
+<script src="../overlay.js" defer></script>
+<script src="../toast.js" defer></script>
+<script src="planning.js" defer></script>
+<style>
+.planning-metrics { flex-wrap: wrap; }
+.planning-bars { --bar-gap: var(--space-3); }
+.planning-stages { list-style: none; padding: 0; margin: 0; flex-wrap: wrap; }
+.planning-stages [aria-current="step"] > .badge { box-shadow: var(--focus-ring); }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="side-logo"><img class="logo" src="../assets/meridian-logo-white.svg" alt="Meridian"></div>
+    <nav class="side-nav" aria-label="Examples">
+      <a class="nav-item" href="gym.html"><i class="ph ph-barbell" aria-hidden="true"></i>Gym sessions</a>
+      <a class="nav-item" href="pitch.html"><i class="ph ph-soccer-ball" aria-hidden="true"></i>Pitch sessions</a>
+      <a class="nav-item" href="players.html"><i class="ph ph-users" aria-hidden="true"></i>Players</a>
+      <a class="nav-item" id="plan-nav" href="planning.html"><i class="ph ph-calendar-blank" aria-hidden="true"></i>Weekly plan</a>
+      <a class="nav-item" id="readiness-nav" href="planning.html?view=readiness"><i class="ph ph-heartbeat" aria-hidden="true"></i>Readiness</a>
+      <a class="nav-item" href="../styleguide.html"><i class="ph ph-book-open" aria-hidden="true"></i>Style guide</a>
+    </nav>
+  </aside>
+  <main class="page">
+    <header class="app-header"><span class="ctx">First team · Sample data</span></header>
+    <div class="page-head">
+      <div class="ph-row"><h1 class="ph-title" id="page-title"></h1></div>
+      <span class="ph-sub" id="page-subtitle"></span>
+    </div>
+    <div id="plan" hidden>
+      <div class="grid">
+        <section class="card span-12 stack" aria-labelledby="week-title">
+          <h2 class="title" id="week-title">Training week</h2>
+          <div class="segment" id="day-filters" role="group" aria-label="Day"></div>
+          <div class="toolbar" id="day-sessions" role="group" aria-label="Sessions on selected day"></div>
+        </section>
+      </div>
+      <div class="grid">
+        <section class="card span-8 stack" id="design" aria-labelledby="design-title">
+          <div class="toolbar">
+            <h2 class="title" id="design-title"></h2>
+            <button class="btn primary" id="advance" type="button"></button>
+          </div>
+          <div class="toolbar">
+            <span class="muted" id="session-meta"></span>
+            <a class="link" id="session-report" hidden>Open session report</a>
+          </div>
+          <ol class="cluster planning-stages" id="session-stages" aria-label="Session workflow"></ol>
+          <div class="table-wrap"><table class="dtable">
+            <thead><tr><th scope="col">Block</th><th scope="col">Duration</th><th scope="col">Target</th></tr></thead>
+            <tbody id="blocks"></tbody>
+          </table></div>
+          <span class="muted" id="block-time"></span>
+        </section>
+        <section class="card span-4 stack" id="target-panel" aria-labelledby="target-title">
+          <h2 class="title" id="target-title">Planned load vs target</h2>
+          <div class="title-lg" id="target-load"></div>
+          <div class="muted" id="target-range"></div>
+          <div id="target-status"></div>
+        </section>
+        <div class="card span-12" id="off-day" hidden><div class="empty sm"><span class="empty-title">No sessions scheduled</span></div></div>
+      </div>
+      <div class="grid">
+        <section class="card span-8 stack" aria-labelledby="load-title">
+          <div class="chart-head"><h2 class="eyebrow" id="load-title">Planned daily load <span class="chart-unit">AU</span></h2></div>
+          <div class="barchart planning-bars" id="week-load"></div>
+        </section>
+        <section class="card span-4 stack" aria-labelledby="match-title">
+          <h2 class="title" id="match-title">Training vs match sample</h2>
+          <div class="table-wrap"><table class="dtable">
+            <thead><tr><th scope="col">Block</th><th scope="col">Training</th><th scope="col">Match</th></tr></thead>
+            <tbody id="match-demand"></tbody>
+          </table></div>
+          <span class="chart-note">Intensity in metres per minute for the four reference blocks.</span>
+        </section>
+      </div>
+    </div>
+
+    <div id="readiness" hidden>
+      <div class="filter-bar"><div class="fchips" id="player-filters" role="group" aria-label="Player"></div></div>
+      <div class="grid">
+        <section class="card span-12 stack" aria-labelledby="inputs-title">
+          <div class="toolbar"><h2 class="title" id="inputs-title"></h2><div id="input-status"></div></div>
+          <div class="cluster planning-metrics" id="player-inputs"></div>
+          <a class="link" id="player-profile">Open player profile</a>
+        </section>
+      </div>
+      <div class="grid">
+        <section class="card span-6 stack" aria-labelledby="wellness-title">
+          <h2 class="title" id="wellness-title">Wellness · seven days</h2>
+          <div class="table-wrap"><table class="dtable">
+            <thead><tr><th scope="col">Date</th><th scope="col">Energy / 5</th><th scope="col">Soreness / 5</th></tr></thead>
+            <tbody id="wellness"></tbody>
+          </table></div>
+        </section>
+        <section class="card span-6 stack" aria-labelledby="sleep-title">
+          <div class="chart-head"><h2 class="eyebrow" id="sleep-title">Sleep <span class="chart-unit">hours</span></h2><span class="muted" id="usual-sleep"></span></div>
+          <div class="barchart planning-bars" id="sleep-chart"></div>
+          <div class="divider"></div>
+          <div class="chart-head"><h2 class="eyebrow">Weekly load <span class="chart-unit">AU</span></h2><span class="muted" id="average-load"></span></div>
+          <div class="barchart planning-bars" id="readiness-load"></div>
+        </section>
+        <section class="card span-8 stack" aria-labelledby="availability-title">
+          <h2 class="title" id="availability-title">Training availability</h2>
+          <div class="table-wrap"><table class="dtable">
+            <thead id="availability-columns"></thead><tbody id="availability-rows"></tbody>
+          </table></div>
+        </section>
+        <section class="card span-4 stack" aria-labelledby="deviation-title">
+          <h2 class="title" id="deviation-title">Load vs individual baseline</h2>
+          <div class="stack" id="deviation"></div>
+        </section>
+        <section class="card span-12 stack" aria-labelledby="rehab-title">
+          <div class="toolbar"><h2 class="title" id="rehab-title">Return to play · J. Akande</h2><a class="link" href="injury-report.html">Open injury report</a></div>
+          <ol class="cluster planning-stages" id="recovery-stages"></ol>
+        </section>
+      </div>
+    </div>
+  </main>
+</div>
+<noscript><p class="alert error">Enable JavaScript to use planning and readiness.</p></noscript>
+</body>
+</html>
