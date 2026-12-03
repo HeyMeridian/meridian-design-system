@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Coach home · Meridian</title>
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="../components.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.1/src/regular/style.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Urbanist:wght@400;500;600;700;800&display=swap">
+<script src="../format.js" defer></script>
+<script src="../overlay.js" defer></script>
+<script src="../toast.js" defer></script>
+<script src="coach-data.js" defer></script>
+<script src="home.js" defer></script>
+<style>
+.coach-review-row .rr-body { grid-column: 1 / -1; }
+.coach-load-chart { --bar-gap: var(--space-2); }
+.coach-load-chart button.bar { border: 0; background: transparent; padding: 0; font: inherit; cursor: pointer; }
+.coach-load-chart button:focus-visible { box-shadow: var(--focus-ring); }
+.coach-pitch .heatmap { width: 100%; }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="side-logo"><img class="logo" src="../assets/meridian-logo-white.svg" alt="Meridian"></div>
+    <nav class="side-nav" aria-label="Examples">
+      <a class="nav-item active" href="home.html" aria-current="page"><i class="ph ph-house" aria-hidden="true"></i>Coach home</a>
+      <a class="nav-item" href="gym.html"><i class="ph ph-barbell" aria-hidden="true"></i>Gym sessions</a>
+      <a class="nav-item" href="pitch.html"><i class="ph ph-soccer-ball" aria-hidden="true"></i>Pitch sessions</a>
+      <a class="nav-item" href="match.html"><i class="ph ph-chart-bar" aria-hidden="true"></i>Match analysis</a>
+      <a class="nav-item" href="match.html?view=specialist"><i class="ph ph-flag" aria-hidden="true"></i>Specialist review</a>
+      <a class="nav-item" href="players.html"><i class="ph ph-users" aria-hidden="true"></i>Players</a>
+      <a class="nav-item" href="biomechanics.html"><i class="ph ph-person-simple-run" aria-hidden="true"></i>Movement lab</a>
+      <a class="nav-item" href="planning.html"><i class="ph ph-calendar-blank" aria-hidden="true"></i>Weekly plan</a>
+      <a class="nav-item" href="planning.html?view=readiness"><i class="ph ph-heartbeat" aria-hidden="true"></i>Readiness</a>
+    </nav>
+  </aside>
+  <main class="page">
+    <header class="app-header"><span class="ctx">First team · Sample data</span></header>
+    <div class="page-head">
+      <div class="ph-row">
+        <h1 class="ph-title">Coach home</h1>
+        <div class="ph-actions"><a class="btn primary" href="planning.html?session=f04">Open next session</a></div>
+      </div>
+      <span class="ph-sub" id="home-date"></span>
+    </div>
+    <div class="grid">
+      <section class="card span-8 stack" aria-labelledby="week-title">
+        <div class="toolbar"><h2 class="title" id="week-title">Weekly microcycle</h2><a class="link" href="planning.html">Open weekly plan</a></div>
+        <div class="segment" id="week-days" role="group" aria-label="Training day"></div>
+        <span class="muted" id="day-load"></span>
+        <div class="stack tight" id="day-sessions"></div>
+      </section>
+      <section class="card span-4 stack" aria-labelledby="squad-title">
+        <div class="toolbar"><h2 class="title" id="squad-title">Squad status</h2><a class="link" href="planning.html?view=readiness">View readiness</a></div>
+        <div class="stack tight" id="squad-status"></div>
+      </section>
+      <section class="card span-8 stack" aria-labelledby="priority-title">
+        <div class="toolbar"><h2 class="title" id="priority-title">Priority review</h2><span class="pill" id="priority-count" aria-live="polite"></span></div>
+        <div class="review-list" id="priority"></div>
+        <div><a class="link" href="pitch.html?session=f03&amp;view=review">Open full review queue</a></div>
+      </section>
+      <section class="card span-4 stack" aria-labelledby="target-title">
+        <h2 class="title" id="target-title">Session targets · F03</h2>
+        <div class="stack" id="targets"></div>
+      </section>
+      <section class="card span-6 stack coach-pitch" aria-labelledby="drill-title">
+        <div class="toolbar"><h2 class="title" id="drill-title">Pitch intelligence</h2><a class="link" id="open-drill">Open drill report</a></div>
+        <div class="fchips" id="drill-filters" role="group" aria-label="Drill"></div>
+        <div class="fchips" id="pitch-filters" role="group" aria-label="Pitch layer"></div>
+        <p id="drill-bands" class="muted"></p>
+        <div id="zone-table"></div>
+      </section>
+      <section class="card span-6 stack" aria-labelledby="bench-title">
+        <h2 class="title" id="bench-title">Benchmarks · Small-sided game</h2>
+        <div class="fchips" id="reference-filters" role="group" aria-label="Benchmark reference"></div>
+        <div class="bench" id="benchmarks"></div>
+      </section>
+      <section class="card span-12 stack" aria-labelledby="load-title">
+        <div class="chart-head"><h2 class="eyebrow" id="load-title">Training load · 14 days <span class="chart-unit">AU</span></h2><span id="selected-load" aria-live="polite"></span></div>
+        <div class="barchart coach-load-chart" id="load-history" role="group" aria-label="Date"></div>
+      </section>
+    </div>
+  </main>
+</div>
+<noscript><p class="alert error">Enable JavaScript to use Coach Home.</p></noscript>
+</body>
+</html>

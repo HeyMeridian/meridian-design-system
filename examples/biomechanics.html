@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Movement lab · Meridian</title>
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="../components.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.1/src/regular/style.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Urbanist:wght@400;500;600;700;800&display=swap">
+<script src="../format.js" defer></script>
+<script src="../overlay.js" defer></script>
+<script src="../toast.js" defer></script>
+<script src="biomechanics.js" defer></script>
+<style>
+.movement-summary { flex-wrap: wrap; }
+.movement-verdict fieldset { border: 0; margin: 0; padding: 0; }
+.movement-canvas { display: block; width: 100%; background: var(--bg-page); border-radius: var(--radius-md); }
+.movement-matrix .table-wrap { overflow-x: auto; }
+.movement-matrix button[aria-pressed="true"], #protocol button[aria-pressed="true"] { background: var(--bg-elevated); }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="side-logo"><img class="logo" src="../assets/meridian-logo-white.svg" alt="Meridian"></div>
+    <nav class="side-nav" aria-label="Examples">
+      <a class="nav-item" href="home.html"><i class="ph ph-house" aria-hidden="true"></i>Coach home</a>
+      <a class="nav-item" href="gym.html"><i class="ph ph-barbell" aria-hidden="true"></i>Gym sessions</a>
+      <a class="nav-item" href="pitch.html"><i class="ph ph-soccer-ball" aria-hidden="true"></i>Pitch sessions</a>
+      <a class="nav-item" href="players.html"><i class="ph ph-users" aria-hidden="true"></i>Players</a>
+      <a class="nav-item active" href="biomechanics.html" aria-current="page"><i class="ph ph-person-simple-run" aria-hidden="true"></i>Movement lab</a>
+      <a class="nav-item" href="planning.html"><i class="ph ph-calendar-blank" aria-hidden="true"></i>Weekly plan</a>
+    </nav>
+  </aside>
+  <main class="page">
+    <header class="app-header"><span class="ctx">First team · Sample data</span></header>
+    <div class="page-head">
+      <a class="back" id="movement-back" href="biomechanics.html" hidden><i class="ph ph-caret-left" aria-hidden="true"></i>Movement lab</a>
+      <div class="ph-row"><h1 class="ph-title" id="movement-title"></h1><div class="ph-actions">
+        <a class="btn primary" id="movement-action" href="biomechanics.html?view=capture">Review assessment</a>
+      </div></div>
+      <span class="ph-sub" id="movement-subtitle"></span>
+    </div>
+
+    <div id="lab" hidden>
+      <div class="grid">
+        <section class="card span-8 stack" aria-labelledby="screening-title">
+          <div class="toolbar">
+            <h2 class="title" id="screening-title">Screening matrix</h2>
+            <span class="pill" id="screening-count"></span>
+          </div>
+          <div class="movement-matrix" id="screening"></div>
+          <span class="chart-note">Sample asymmetry bands · below 10% within, 10–14% watch, 15% or more review</span>
+        </section>
+        <section class="card span-4 stack" aria-labelledby="detail-title">
+          <div class="toolbar">
+            <h2 class="title" id="detail-title"></h2>
+            <span id="detail-status"></span>
+          </div>
+          <span class="muted" id="detail-player"></span>
+          <div class="stack" id="screening-detail"></div>
+          <a class="link" id="profile-link">Open movement profile</a>
+        </section>
+        <section class="card span-6 stack" aria-labelledby="distribution-title">
+          <h2 class="title" id="distribution-title">Squad asymmetry by test</h2>
+          <div id="distribution"></div>
+        </section>
+        <section class="card span-6 stack" aria-labelledby="jump-title">
+          <h2 class="title" id="jump-title">Squad jump profile</h2>
+          <div id="squad-jumps"></div>
+        </section>
+        <section class="card span-12 stack" aria-labelledby="assessments-title">
+          <h2 class="title" id="assessments-title">Assessments</h2>
+          <div id="assessments"></div>
+        </section>
+      </div>
+    </div>
+
+    <div id="profile" hidden>
+      <div class="grid">
+        <section class="card span-12 stack" aria-labelledby="overview-title">
+          <div class="toolbar"><h2 class="title" id="overview-title">Movement overview</h2><a class="link" id="player-link">Open player profile</a></div>
+          <div class="cluster movement-summary" id="profile-summary"></div>
+        </section>
+      </div>
+      <div class="grid" id="detailed-profile" hidden>
+        <section class="card span-12 stack" aria-labelledby="measurements-title">
+          <h2 class="title" id="measurements-title">Measurements</h2>
+          <div class="segment" id="profile-filters" role="group" aria-label="Measurement type"></div>
+          <div id="profile-data" class="stack"></div>
+        </section>
+      </div>
+      <div class="grid" id="basic-profile" hidden>
+        <section class="card span-12 stack" aria-labelledby="screening-profile-title">
+          <h2 class="title" id="screening-profile-title">Screening results</h2>
+          <div id="profile-screening"></div>
+        </section>
+      </div>
+    </div>
+
+    <div id="capture" hidden>
+      <div class="grid">
+        <section class="card span-4 stack" aria-labelledby="protocol-title">
+          <h2 class="title" id="protocol-title">Protocol</h2>
+          <div class="stack tight" id="protocol" role="group" aria-label="Assessment test"></div>
+          <div class="divider"></div>
+          <a class="link" href="biomechanics.html?view=profile&amp;player=13">Open Lindqvist’s movement profile</a>
+        </section>
+        <section class="card span-8 stack" aria-labelledby="capture-test-title">
+          <div class="toolbar"><h2 class="title" id="capture-test-title"></h2><span id="capture-status" aria-live="polite"></span></div>
+          <div class="empty sm" id="capture-empty" hidden><span class="empty-title">No trial recording for this sample test</span></div>
+          <div class="stack" id="capture-review">
+            <div class="fchips" id="trials" role="group" aria-label="Trial"></div>
+            <div class="cluster movement-summary" id="trial-summary"></div>
+            <h3 class="eyebrow">Sample key frames</h3>
+            <div class="fchips" id="frames" role="group" aria-label="Key frame"></div>
+            <div class="grid">
+              <div class="span-4">
+                <canvas class="movement-canvas" id="pose" width="260" height="240" role="img">Illustrated sagittal pose</canvas>
+              </div>
+              <div class="span-8 stack">
+                <canvas class="movement-canvas" id="knee-chart" width="640" height="240" role="img">Sample knee-flexion trace</canvas>
+                <canvas class="movement-canvas" id="force-chart" width="640" height="240" role="img">Sample plate force trace</canvas>
+                <p class="chart-note">Left limb blue · right limb purple · selected frame marked with a dashed line</p>
+              </div>
+            </div>
+            <div id="frame-detail" class="table-wrap" aria-live="polite"></div>
+            <div class="divider"></div>
+            <form class="movement-verdict stack" id="trial-form">
+              <fieldset class="form-field">
+                <legend class="f-label">Trial verdict</legend>
+                <label class="radio"><input type="radio" name="choice" value="accept"><span class="box" aria-hidden="true"></span>Accept trial</label>
+                <label class="radio"><input type="radio" name="choice" value="rerun"><span class="box" aria-hidden="true"></span>Request re-run</label>
+                <label class="radio"><input type="radio" name="choice" value="exclude"><span class="box" aria-hidden="true"></span>Exclude trial</label>
+              </fieldset>
+              <div><button class="btn primary" type="submit" id="save-trial" disabled>Save verdict</button></div>
+            </form>
+            <div class="divider"></div>
+            <div class="grid">
+              <section class="span-6 stack" aria-labelledby="quality-title">
+                <h3 class="eyebrow" id="quality-title">Capture checks</h3>
+                <div id="capture-checks"></div>
+              </section>
+              <section class="span-6 stack" aria-labelledby="audit-title">
+                <h3 class="eyebrow" id="audit-title">Audit history</h3>
+                <ul id="capture-audit"></ul>
+              </section>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+</div>
+<noscript><p class="alert error">Enable JavaScript to use the Movement lab.</p></noscript>
+</body>
+</html>

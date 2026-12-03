@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Players · Meridian</title>
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="../components.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.1/src/regular/style.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Urbanist:wght@400;500;600;700;800&display=swap">
+<script src="../format.js" defer></script>
+<script src="../overlay.js" defer></script>
+<script src="../table.js" defer></script>
+<script src="players.js" defer></script>
+<style>
+.player-metrics { flex-wrap: wrap; }
+.player-trend { --bar-gap: var(--space-2); }
+.player-zones .heatmap { width: 100%; }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="side-logo"><img class="logo" src="../assets/meridian-logo-white.svg" alt="Meridian"></div>
+    <nav class="side-nav" aria-label="Examples">
+      <a class="nav-item" href="home.html"><i class="ph ph-house" aria-hidden="true"></i>Coach home</a>
+      <a class="nav-item" href="gym.html"><i class="ph ph-barbell" aria-hidden="true"></i>Gym sessions</a>
+      <a class="nav-item" href="pitch.html"><i class="ph ph-soccer-ball" aria-hidden="true"></i>Pitch sessions</a>
+      <a class="nav-item active" href="players.html" aria-current="page"><i class="ph ph-users" aria-hidden="true"></i>Players</a>
+      <a class="nav-item" href="biomechanics.html"><i class="ph ph-person-simple-run" aria-hidden="true"></i>Movement lab</a>
+      <a class="nav-item" href="planning.html"><i class="ph ph-calendar-blank" aria-hidden="true"></i>Weekly plan</a>
+      <a class="nav-item" href="planning.html?view=readiness"><i class="ph ph-heartbeat" aria-hidden="true"></i>Readiness</a>
+      <a class="nav-item" href="injury-report.html"><i class="ph ph-first-aid-kit" aria-hidden="true"></i>Injury report</a>
+      <a class="nav-item" href="../styleguide.html"><i class="ph ph-book-open" aria-hidden="true"></i>Style guide</a>
+    </nav>
+  </aside>
+
+  <main class="page">
+    <header class="app-header"><span class="ctx">First team · Sample data</span></header>
+    <div class="page-head">
+      <a class="back" id="back" hidden><i class="ph ph-caret-left" aria-hidden="true"></i><span></span></a>
+      <div class="ph-row">
+        <h1 class="ph-title" id="page-title">Players</h1>
+        <div class="ph-actions" id="compare-action" hidden><a class="btn primary">Compare players</a></div>
+      </div>
+      <div class="ph-sub" id="page-subtitle"></div>
+    </div>
+
+    <div id="roster" hidden>
+      <div class="filter-bar">
+        <div class="field">
+          <i class="ph ph-magnifying-glass" aria-hidden="true"></i>
+          <input class="input" id="player-search" type="search" placeholder="Search name or shirt number" aria-label="Search name or shirt number">
+        </div>
+        <div class="fchips" id="position-filters" role="group" aria-label="Position"></div>
+        <div class="fb-end">
+          <span id="result-count" aria-live="polite"></span>
+          <button class="fb-clear" type="button" id="clear-filters" hidden>Clear filters</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="table-wrap" id="roster-table-wrap">
+          <table class="dtable" id="roster-table" data-sortable>
+            <thead><tr><th class="sortable" scope="col">Player</th><th class="sortable" scope="col">Position</th><th scope="col">Availability</th><th class="sortable num" scope="col">Readiness</th><th class="sortable num" scope="col"><abbr title="Acute-to-chronic workload ratio">ACWR</abbr></th></tr></thead>
+            <tbody id="roster-rows"></tbody>
+          </table>
+        </div>
+        <div class="empty sm" id="roster-empty" hidden><span class="empty-title">No players match these filters</span></div>
+      </div>
+    </div>
+
+    <div id="profile" hidden>
+      <div class="grid">
+        <section class="card span-12 stack" aria-labelledby="profile-summary-title">
+          <div class="toolbar"><h2 class="title" id="profile-summary-title">Player summary</h2><span id="profile-status"></span></div>
+          <div class="cluster player-metrics" id="profile-summary"></div>
+        </section>
+      </div>
+      <div class="grid" id="profile-data">
+        <section class="card span-6 stack" aria-labelledby="profile-bench-title">
+          <h2 class="title" id="profile-bench-title">Profile benchmarks</h2>
+          <div class="fchips" id="profile-refs" role="group" aria-label="Profile reference"></div>
+          <div class="bench" id="profile-benchmarks"></div>
+        </section>
+        <section class="card span-6 stack player-zones" aria-labelledby="profile-zone-title">
+          <h2 class="title" id="profile-zone-title">Movement zones</h2>
+          <div id="profile-zones"></div>
+          <p class="chart-note">Relative activity in the sample across the last six sessions.</p>
+        </section>
+      </div>
+      <div class="grid" id="longitudinal" hidden>
+        <section class="card span-8 stack" aria-labelledby="trend-title">
+          <h2 class="title" id="trend-title">Physical load · six weeks</h2>
+          <div class="fchips" id="trend-filters" role="group" aria-label="Load metric"></div>
+          <div class="chart-head"><span class="eyebrow" id="trend-metric"></span><span class="muted" id="trend-change"></span></div>
+          <div class="barchart player-trend" id="trend-chart"></div>
+          <p class="chart-note" id="trend-range"></p>
+        </section>
+        <section class="card span-4 stack" aria-labelledby="player-links-title">
+          <h2 class="title" id="player-links-title">Related reviews</h2>
+          <a class="link" href="pitch.html?session=f03&amp;view=review&amp;flag=p13">Pitch · Hard stop</a>
+          <a class="link" href="gym.html?player=13&amp;exercise=2">Gym · Nordic curl set review</a>
+          <a class="link" href="biomechanics.html?view=profile&amp;player=13">Open movement profile</a>
+        </section>
+        <section class="card span-8 stack" aria-labelledby="lifts-title">
+          <h2 class="title" id="lifts-title">Gym strength</h2>
+          <div class="table-wrap"><table class="dtable">
+            <thead><tr><th scope="col">Exercise</th><th scope="col">Observed</th><th scope="col">Target</th><th scope="col">Status</th></tr></thead>
+            <tbody id="lifts"></tbody>
+          </table></div>
+        </section>
+        <section class="card span-4 stack" aria-labelledby="goals-title">
+          <h2 class="title" id="goals-title">Development goals</h2>
+          <div id="goals" class="stack"></div>
+        </section>
+        <section class="card span-6 stack" aria-labelledby="speed-title">
+          <h2 class="title" id="speed-title">Distance by speed zone</h2>
+          <div id="speed-zones" class="stack tight"></div>
+        </section>
+        <section class="card span-6 stack" aria-labelledby="peers-title">
+          <h2 class="title" id="peers-title">Percentile among full-backs</h2>
+          <div class="table-wrap"><table class="dtable">
+            <thead><tr><th scope="col">Metric</th><th scope="col">Percentile</th></tr></thead><tbody id="peer-metrics"></tbody>
+          </table></div>
+        </section>
+      </div>
+      <div class="grid" id="profile-empty" hidden>
+        <div class="card span-12"><div class="empty sm"><span class="empty-title">No performance detail for this sample player</span></div></div>
+      </div>
+    </div>
+
+    <div id="compare" hidden>
+      <div class="filter-bar">
+        <div class="fchips" id="comparison-players" role="group" aria-label="Compare against"></div>
+      </div>
+      <div class="grid">
+        <section class="card span-8 stack" aria-labelledby="head-to-head-title">
+          <h2 class="title" id="head-to-head-title">Head to head · per 90 minutes</h2>
+          <div class="fchips" id="comparison-refs" role="group" aria-label="Comparison reference"></div>
+          <div class="table-wrap"><table class="dtable">
+            <thead id="compare-columns"></thead><tbody id="compare-metrics"></tbody>
+          </table></div>
+        </section>
+        <section class="card span-4 stack" aria-labelledby="definition-title">
+          <h2 class="title" id="definition-title">Sample details</h2>
+          <div class="toolbar"><span class="muted">Window</span><span id="comparison-window"></span></div>
+          <div class="toolbar"><span class="muted">Sample</span><span>6 sessions per player</span></div>
+          <div class="toolbar"><span class="muted">High-speed threshold</span><span>19.8 km/h</span></div>
+          <div class="toolbar"><span class="muted">GPS coverage</span><span>97%</span></div>
+        </section>
+        <section class="card span-6 stack player-zones" aria-labelledby="compare-zone-title">
+          <h2 class="title" id="compare-zone-title">Where they play</h2>
+          <div class="stack" id="compare-zones"></div>
+        </section>
+        <section class="card span-6 stack" aria-labelledby="compare-strength-title">
+          <h2 class="title" id="compare-strength-title">Strength matrix</h2>
+          <div class="table-wrap"><table class="dtable">
+            <thead id="strength-columns"></thead><tbody id="compare-strength"></tbody>
+          </table></div>
+          <h3 class="eyebrow">Progressive passes · peer percentile</h3>
+          <div id="compare-distribution"></div>
+        </section>
+      </div>
+    </div>
+  </main>
+</div>
+<noscript><p class="alert error">Enable JavaScript to use the Players workflow.</p></noscript>
+</body>
+</html>

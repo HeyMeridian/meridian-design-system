@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pitch sessions · Meridian</title>
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="../components.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.1/src/regular/style.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Urbanist:wght@400;500;600;700;800&display=swap">
+<script src="../format.js" defer></script>
+<script src="../dropdown.js" defer></script>
+<script src="../overlay.js" defer></script>
+<script src="../toast.js" defer></script>
+<script src="coach-data.js" defer></script>
+<script src="pitch.js" defer></script>
+<style>
+.pitch-verdict fieldset { border: 0; margin: 0; padding: 0; }
+.pitch-review-row .rr-body { grid-column: 1 / -1; }
+.pitch-review-row:has(button[aria-pressed="true"]) { background: var(--bg-elevated); }
+.pitch-analytics .heatmap { width: 100%; }
+.pitch-metrics { flex-wrap: wrap; }
+.pitch-trace { --bar-gap: var(--space-2); }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="side-logo"><img class="logo" src="../assets/meridian-logo-white.svg" alt="Meridian"></div>
+    <nav class="side-nav" aria-label="Examples">
+      <a class="nav-item" href="home.html"><i class="ph ph-house" aria-hidden="true"></i>Coach home</a>
+      <a class="nav-item" href="gym.html"><i class="ph ph-barbell" aria-hidden="true"></i>Gym sessions</a>
+      <a class="nav-item active" href="pitch.html" aria-current="page"><i class="ph ph-soccer-ball" aria-hidden="true"></i>Pitch sessions</a>
+      <a class="nav-item" href="players.html"><i class="ph ph-users" aria-hidden="true"></i>Players</a>
+      <a class="nav-item" href="planning.html"><i class="ph ph-calendar-blank" aria-hidden="true"></i>Weekly plan</a>
+      <a class="nav-item" href="planning.html?view=readiness"><i class="ph ph-heartbeat" aria-hidden="true"></i>Readiness</a>
+      <a class="nav-item" href="injury-report.html"><i class="ph ph-first-aid-kit" aria-hidden="true"></i>Injury report</a>
+      <a class="nav-item" href="../styleguide.html"><i class="ph ph-book-open" aria-hidden="true"></i>Style guide</a>
+    </nav>
+  </aside>
+  <main class="page">
+    <header class="app-header"><span class="ctx">Coach workspace · Sample data</span></header>
+    <div class="page-head">
+      <a class="back" id="back" href="pitch.html" hidden><i class="ph ph-caret-left" aria-hidden="true"></i><span></span></a>
+      <div class="ph-row">
+        <h1 class="ph-title" id="title">Pitch sessions</h1>
+        <div class="ph-actions" id="page-actions" hidden>
+          <a class="btn primary" href="pitch.html?session=f03&amp;view=review">Review flagged events</a>
+        </div>
+      </div>
+      <div class="ph-sub" id="subtitle"></div>
+    </div>
+
+    <div id="index" hidden>
+      <div class="grid">
+        <section class="card span-12 stack" aria-labelledby="month-title">
+          <div class="chart-head"><h2 class="eyebrow" id="month-title">Weekly load in November<span class="chart-unit">AU</span></h2></div>
+          <div class="barchart" id="monthly-load"></div>
+        </section>
+      </div>
+      <div class="grid">
+        <section class="card span-12 stack" aria-labelledby="sessions-title">
+          <h2 class="title" id="sessions-title">Session history</h2>
+          <div class="toolbar">
+            <div class="fchips" id="session-filters" role="group" aria-label="Session type">
+              <button class="fchip active" type="button" data-value="all" aria-pressed="true">All</button>
+              <button class="fchip" type="button" data-value="training" aria-pressed="false">Training</button>
+              <button class="fchip" type="button" data-value="match" aria-pressed="false">Match</button>
+            </div>
+            <span class="muted" id="session-count" aria-live="polite"></span>
+          </div>
+          <div class="table-wrap">
+            <table class="dtable">
+              <thead><tr><th scope="col">Session</th><th scope="col">Date</th><th scope="col">Duration</th><th scope="col">Players</th><th scope="col">Intensity</th><th scope="col">High-speed distance</th><th scope="col">Status</th></tr></thead>
+              <tbody id="session-list"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <div id="session" hidden>
+      <div class="grid">
+        <section class="card span-12 stack" aria-labelledby="session-summary-title">
+          <div class="toolbar"><h2 class="title" id="session-summary-title">Session summary</h2><span id="session-status"></span></div>
+          <div class="cluster">
+            <a class="link" id="weekly-plan-link" href="planning.html?session=f04" hidden>Open weekly plan</a>
+            <a class="link" id="match-analysis-link" href="match.html" hidden>Open match analysis</a>
+          </div>
+          <div class="cluster pitch-metrics" id="session-summary"></div>
+        </section>
+      </div>
+      <div class="grid pitch-analytics" id="analytics" hidden>
+        <section class="card span-8 stack" aria-labelledby="drills-title">
+          <h2 class="title" id="drills-title">Drills</h2>
+          <div class="fchips" id="drill-filters" role="group" aria-label="Drill"></div>
+          <div class="toolbar"><h3 class="eyebrow" id="drill-title"></h3><a id="chapter" class="link" target="_blank" rel="noopener noreferrer">Open reference chapter <i class="ph ph-arrow-square-out" aria-hidden="true"></i></a></div>
+          <div class="cluster pitch-metrics" id="drill-metrics"></div>
+          <div class="divider"></div>
+          <div class="toolbar"><h3 class="eyebrow">Pitch zones</h3><span class="muted">Attack →</span></div>
+          <div class="toolbar">
+            <div class="fchips" id="layer-filters" role="group" aria-label="Pitch layer"></div>
+            <div class="fchips" id="squad-filters" role="group" aria-label="Squad group"></div>
+          </div>
+          <div class="table-wrap" id="pitch-zones"></div>
+          <p class="chart-note">Relative activity within the selected drill and squad group.</p>
+        </section>
+        <section class="card span-4 stack" aria-labelledby="split-title">
+          <h2 class="title" id="split-title">Player split</h2>
+          <div class="table-wrap"><table class="dtable">
+            <thead><tr><th scope="col">Player</th><th scope="col">Intensity</th></tr></thead>
+            <tbody id="player-split"></tbody>
+          </table></div>
+        </section>
+        <section class="card span-12 stack" aria-labelledby="moments-title">
+          <h2 class="title" id="moments-title">Flagged moments</h2>
+          <div class="review-list" id="session-moments"></div>
+        </section>
+      </div>
+      <div class="grid" id="session-empty" hidden>
+        <div class="card span-12"><div class="empty sm"><span class="empty-title">No drill or review detail for this sample session</span></div></div>
+      </div>
+    </div>
+
+    <div id="review" hidden>
+      <div class="filter-bar"><div class="fchips" id="review-filters" role="group" aria-label="Flag category"></div></div>
+      <div class="grid">
+        <section class="card span-4 stack" aria-labelledby="queue-title">
+          <div class="toolbar"><h2 class="title" id="queue-title">Flagged events</h2><span class="pill" id="queue-count" aria-live="polite"></span></div>
+          <div class="review-list stack tight" id="queue"></div>
+        </section>
+        <section class="card span-8 stack" aria-labelledby="event-title">
+          <div class="toolbar"><h2 class="title" id="event-title"></h2><span id="event-status"></span></div>
+          <div class="muted" id="event-meta"></div>
+          <div><a class="btn" id="open-clip" target="_blank" rel="noopener noreferrer"><i class="ph ph-play" aria-hidden="true"></i>Open reference footage on YouTube</a></div>
+          <div class="divider"></div>
+          <div class="chart-head"><h3 class="eyebrow" id="trace-title">GPS trace</h3><span class="muted">Sample signal · ±5 s</span></div>
+          <div class="barchart pitch-trace" id="trace"></div>
+          <p class="chart-note" id="trace-note"></p>
+          <div class="divider"></div>
+          <form class="pitch-verdict stack" id="verdict-form">
+            <fieldset class="form-field">
+              <legend class="f-label">Coach verification</legend>
+              <label class="radio"><input type="radio" name="verdict" value="confirm"><span class="box" aria-hidden="true"></span>Confirm event</label>
+              <label class="radio"><input type="radio" name="verdict" value="correct"><span class="box" aria-hidden="true"></span>Correct event</label>
+              <label class="radio"><input type="radio" name="verdict" value="dismiss"><span class="box" aria-hidden="true"></span>Dismiss flag</label>
+            </fieldset>
+            <div class="stack" id="correction" hidden>
+              <div class="form-field">
+                <label class="f-label" for="corrected-time">Footage time</label>
+                <input class="input" id="corrected-time" inputmode="numeric" pattern="[0-5]?[0-9]:[0-5][0-9]" aria-describedby="time-help" required disabled>
+                <span class="f-help" id="time-help">Use minutes and seconds, for example 34:10. Last available time is 55:55.</span>
+              </div>
+              <div class="form-field">
+                <span class="f-label" id="category-label">Category</span>
+                <div class="dropdown" id="corrected-category" data-dropdown data-value="data">
+                  <button class="dd-btn" type="button" aria-labelledby="category-label category-value"><span class="dd-value" id="category-value"></span><i class="ph ph-caret-down dd-caret" aria-hidden="true"></i></button>
+                  <div class="dd-menu">
+                    <button class="dd-opt" type="button" data-value="data">Data check</button>
+                    <button class="dd-opt" type="button" data-value="staff">Staff focus</button>
+                    <button class="dd-opt" type="button" data-value="tactical">Tactical</button>
+                  </div>
+                </div>
+              </div>
+              <div class="form-field"><label class="f-label" for="corrected-note">Correction note</label><textarea class="textarea" id="corrected-note" maxlength="240" rows="2" required disabled></textarea></div>
+            </div>
+            <div class="toolbar"><span class="muted" id="verdict-status"></span><button class="btn primary" type="submit" id="save-verdict" disabled>Save verdict</button></div>
+          </form>
+          <div class="divider"></div>
+          <section class="stack tight" aria-labelledby="audit-title">
+            <h3 class="eyebrow" id="audit-title">Audit history</h3>
+            <ol class="stack tight" id="audit"></ol>
+          </section>
+        </section>
+      </div>
+    </div>
+  </main>
+</div>
+<noscript><p class="alert error">Enable JavaScript to use the Pitch workflow.</p></noscript>
+</body>
+</html>

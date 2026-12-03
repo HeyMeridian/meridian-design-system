@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gym sessions · Meridian</title>
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="../components.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.1/src/regular/style.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Urbanist:wght@400;500;600;700;800&display=swap">
+<script src="../format.js" defer></script>
+<script src="../overlay.js" defer></script>
+<script src="../toast.js" defer></script>
+<script src="../clip-player.js" defer></script>
+<script src="gym.js" defer></script>
+<style>
+#rep-review form { display: flex; flex-direction: column; min-height: 0; }
+#rep-review fieldset { border: 0; margin: 0; padding: 0; }
+#programme button[aria-pressed="true"] { background: var(--bg-elevated); }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="side-logo"><img class="logo" src="../assets/meridian-logo-white.svg" alt="Meridian"></div>
+    <nav class="side-nav" aria-label="Examples">
+      <a class="nav-item" href="home.html"><i class="ph ph-house" aria-hidden="true"></i>Coach home</a>
+      <a class="nav-item active" href="gym.html" aria-current="page"><i class="ph ph-barbell" aria-hidden="true"></i>Gym sessions</a>
+      <a class="nav-item" href="pitch.html"><i class="ph ph-soccer-ball" aria-hidden="true"></i>Pitch sessions</a>
+      <a class="nav-item" href="players.html"><i class="ph ph-users" aria-hidden="true"></i>Players</a>
+      <a class="nav-item" href="biomechanics.html"><i class="ph ph-person-simple-run" aria-hidden="true"></i>Movement lab</a>
+      <a class="nav-item" href="planning.html"><i class="ph ph-calendar-blank" aria-hidden="true"></i>Weekly plan</a>
+      <a class="nav-item" href="planning.html?view=readiness"><i class="ph ph-heartbeat" aria-hidden="true"></i>Readiness</a>
+      <a class="nav-item" href="injury-report.html"><i class="ph ph-first-aid-kit" aria-hidden="true"></i>Injury report</a>
+      <a class="nav-item" href="../styleguide.html"><i class="ph ph-book-open" aria-hidden="true"></i>Style guide</a>
+    </nav>
+  </aside>
+
+  <main class="page">
+    <header class="app-header"><span class="ctx">Coach workspace · Sample data</span></header>
+    <div class="page-head">
+      <div class="ph-row"><h1 class="ph-title">Gym sessions</h1></div>
+      <div class="ph-sub">Review flagged sets, check each player’s programme and add corrective work.</div>
+    </div>
+    <div class="filter-bar">
+      <div class="segment" id="sessions" role="group" aria-label="Training session"></div>
+    </div>
+
+    <div class="grid">
+      <section class="card span-8 stack" aria-labelledby="review-heading">
+        <div class="toolbar">
+          <h2 class="title" id="review-heading">Review queue</h2>
+          <span class="pill" id="queue-count" aria-live="polite"></span>
+        </div>
+        <div class="review-list" id="queue"></div>
+      </section>
+      <section class="card span-4 stack" aria-labelledby="summary-heading">
+        <h2 class="title" id="summary-heading">Session summary</h2>
+        <div class="toolbar"><span class="muted">Attendance</span><strong class="num" id="attendance"></strong></div>
+        <div class="toolbar"><span class="muted">Exercises observed</span><strong class="num" id="observed"></strong></div>
+        <div class="toolbar"><span class="muted">Exercises verified or corrected</span><strong class="num" id="verified"></strong></div>
+      </section>
+    </div>
+
+    <div class="grid">
+      <section class="card span-8 stack" aria-labelledby="programme-heading">
+        <h2 class="title" id="programme-heading">Player programmes</h2>
+        <div class="table-wrap">
+          <table class="dtable">
+            <thead id="programme-columns"></thead>
+            <tbody id="programme"></tbody>
+          </table>
+        </div>
+        <div class="cluster" id="programme-legend" aria-label="Programme status key"></div>
+      </section>
+      <section class="card span-4 stack" aria-labelledby="exercise-heading">
+        <div class="toolbar">
+          <h2 class="title" id="exercise-heading">Exercise details</h2>
+          <span class="badge" id="exercise-status"></span>
+        </div>
+        <p class="muted" id="exercise-player"></p>
+        <div id="exercise-sets" class="stack tight"></div>
+      </section>
+    </div>
+
+    <div class="grid">
+      <section class="card span-12 stack" aria-labelledby="corrective-heading">
+        <div class="toolbar">
+          <h2 class="title" id="corrective-heading">Corrective work</h2>
+          <span class="pill" id="corrective-count" aria-live="polite"></span>
+        </div>
+        <div class="table-wrap">
+          <table class="dtable">
+            <thead><tr><th scope="col">Player</th><th scope="col">Screening finding</th><th scope="col">Suggested exercises</th><th scope="col">Dosage</th><th scope="col">Session</th></tr></thead>
+            <tbody id="corrective"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+
+<dialog class="dialog xl scroll" id="rep-review" aria-labelledby="review-title">
+  <div class="dlg-head">
+    <div class="dlg-title stack tight">
+      <h2 class="title" id="review-title"></h2>
+      <p class="muted" id="review-context"></p>
+    </div>
+    <button class="icon-btn" type="button" data-close aria-label="Close review" data-tip="Close review"><i class="ph ph-x" aria-hidden="true"></i></button>
+  </div>
+  <form id="verdict-form">
+    <div class="dlg-body stack">
+      <div id="review-clip"></div>
+      <div class="alert error" id="clip-error" role="alert" hidden>The demo clip could not load.</div>
+      <p class="soft">The bundled squat clip demonstrates playback. The player, exercise and detection metrics are sample data.</p>
+      <div class="toolbar">
+        <div id="rep-detail" class="muted" aria-live="polite"></div>
+        <span class="badge" id="review-status"></span>
+      </div>
+      <div class="divider"></div>
+      <fieldset class="form-field">
+        <legend class="f-label">Set verdict</legend>
+        <label class="radio"><input type="radio" name="verdict" value="confirm"><span class="box" aria-hidden="true"></span><span id="confirm-label">Confirm observed reps</span></label>
+        <label class="radio"><input type="radio" name="verdict" value="correct"><span class="box" aria-hidden="true"></span>Correct the count</label>
+        <label class="radio"><input type="radio" name="verdict" value="dismiss"><span class="box" aria-hidden="true"></span>Dismiss set</label>
+      </fieldset>
+      <div class="form-field" id="correction" hidden>
+        <label class="f-label" for="rep-count">Corrected rep count</label>
+        <input class="input" type="number" id="rep-count" min="0" max="8" step="1" required disabled>
+      </div>
+      <section class="stack tight" aria-labelledby="history-heading">
+        <h3 class="eyebrow" id="history-heading">Player history</h3>
+        <div class="table-wrap">
+          <table class="dtable">
+            <thead><tr><th scope="col">Session date</th><th scope="col">Recorded reps</th></tr></thead>
+            <tbody id="player-history"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+    <div class="dlg-foot">
+      <button class="btn" type="button" data-close>Close review</button>
+      <button class="btn primary" id="save-verdict" type="submit" disabled>Save verdict</button>
+    </div>
+  </form>
+</dialog>
+<noscript><p class="alert error">Enable JavaScript to use the Gym workflow.</p></noscript>
+</body>
+</html>
